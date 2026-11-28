@@ -21,6 +21,7 @@ class _SeatingState extends State<Seating> {
   int selectedTable = 1;
   final guestController = TextEditingController();
   final guestFocusNode = FocusNode();
+  bool guestPopupOpen = false;
   final guestInputKey = GlobalKey();
 
   late final List<List<String>> guestsByTable;
@@ -58,21 +59,8 @@ class _SeatingState extends State<Seating> {
   }
 
   void focusGuestInput() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
-
-      final inputContext = guestInputKey.currentContext;
-
-      if (inputContext != null) {
-        await Scrollable.ensureVisible(
-          inputContext,
-          duration: const Duration(milliseconds: 350),
-          curve: Curves.easeInOut,
-          alignment: 0.3,
-        );
-      }
-
-      if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !guestPopupOpen) return;
 
       guestFocusNode.requestFocus();
     });
@@ -110,9 +98,23 @@ class _SeatingState extends State<Seating> {
 
     setState(() {
       currentGuests.add(name);
+
+      if (currentGuests.length >= widget.seats && totalSeated < widget.guests) {
+        final currentIndex = selectedTable - 1;
+
+        for (int i = 1; i < guestsByTable.length; i++) {
+          final nextIndex = (currentIndex + i) % guestsByTable.length;
+
+          if (guestsByTable[nextIndex].length < widget.seats) {
+            selectedTable = nextIndex + 1;
+            break;
+          }
+        }
+      }
     });
 
     guestController.clear();
+    focusGuestInput();
   }
 
   void showMessage(String message) {
@@ -215,6 +217,14 @@ class _SeatingState extends State<Seating> {
     });
 
     showMessage('نقلناه عالطاولة رقم ${target + 1}!');
+  }
+
+  void closeGuestPopup() {
+    guestFocusNode.unfocus();
+
+    setState(() {
+      guestPopupOpen = false;
+    });
   }
 
   Widget guestPanel() {
@@ -335,6 +345,62 @@ class _SeatingState extends State<Seating> {
     );
   }
 
+  Widget guestPopup() {
+    return Positioned.fill(
+      child: Stack(
+        children: [
+          ModalBarrier(
+            color: Colors.black.withAlpha(180),
+            dismissible: true,
+            onDismiss: closeGuestPopup,
+          ),
+
+          Center(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0.85, end: 1.0),
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutBack,
+              builder: (context, value, child) {
+                return Transform.scale(scale: value, child: child);
+              },
+              child: Material(
+                type: MaterialType.transparency,
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: IconButton(
+                              onPressed: closeGuestPopup,
+                              icon: const Icon(
+                                Icons.close,
+                                color: Color(0xFFD8B982),
+                                size: 28,
+                              ),
+                              tooltip: 'إغلاق',
+                            ),
+                          ),
+
+                          guestPanel(),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget progressBar() {
     return Center(
       child: Container(
@@ -424,163 +490,174 @@ class _SeatingState extends State<Seating> {
     );
   }
 
+  Widget tablesGrid({required bool scrollable}) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = (constraints.maxWidth / 200)
+            .floor()
+            .clamp(1, 5)
+            .toInt();
+
+        final cardWidth = (constraints.maxWidth / columns - 12)
+            .clamp(0.0, 200.0)
+            .toDouble();
+
+        final rowCount = (widget.tables / columns).ceil();
+
+        return ListView.builder(
+          primary: false,
+          shrinkWrap: !scrollable,
+          physics: scrollable
+              ? const ClampingScrollPhysics()
+              : const NeverScrollableScrollPhysics(),
+          itemCount: rowCount,
+          itemBuilder: (context, row) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (
+                    int index = row * columns;
+                    index < (row + 1) * columns && index < widget.tables;
+                    index++
+                  )
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: SizedBox(
+                        width: cardWidth,
+                        height: 190,
+                        child: TableCard(
+                          number: index + 1,
+                          seats: widget.seats,
+                          occupied: guestsByTable[index].length,
+                          selected: selectedTable == index + 1,
+                          onTap: () {
+                            if (selectedTable != index + 1) {
+                              guestController.clear();
+                            }
+
+                            setState(() {
+                              selectedTable = index + 1;
+                              guestPopupOpen = true;
+                            });
+
+                            focusGuestInput();
+                          },
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF0D202B),
 
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Directionality(
-            textDirection: TextDirection.rtl,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: AppBar(
-                      primary: false,
-                      title: const Text('قاعة العرس'),
-                      backgroundColor: const Color(0xFF123B45),
-                      foregroundColor: const Color(0xFFD8B982),
-                    ),
-                  ),
-
-                  const SizedBox(height: 15),
-                  const Text(
-                    'كل واحد إلو مطرح!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'ElMessiri',
-                      fontWeight: FontWeight.w500,
-                      fontSize: 32,
-                      color: Color(0xFFF6F0E7),
-                    ),
-                  ),
-
-                  const Text(
-                    'اختار طاولة وبلّش وزّع المعازيم',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFFD8B982)),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 10,
-                    runSpacing: 10,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SingleChildScrollView(
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
                     children: [
-                      counter('كل المعازيم', widget.guests),
-
-                      counter(
-                        'صار عندن مطرح',
-                        totalSeated,
-                        numberColor: const Color(0xFF27B7B2),
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: AppBar(
+                          primary: false,
+                          title: const Text('قاعة العرس'),
+                          backgroundColor: const Color(0xFF123B45),
+                          foregroundColor: const Color(0xFFD8B982),
+                        ),
                       ),
 
-                      counter(
-                        'بعدن ناطرين',
-                        remaining,
-                        numberColor: const Color(0xFFF6F0E7),
+                      const SizedBox(height: 15),
+                      const Text(
+                        'كل واحد إلو مطرح!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'ElMessiri',
+                          fontWeight: FontWeight.w500,
+                          fontSize: 32,
+                          color: Color(0xFFF6F0E7),
+                        ),
+                      ),
+
+                      const Text(
+                        'اختار طاولة وبلّش وزّع المعازيم',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Color(0xFFD8B982)),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          counter('كل المعازيم', widget.guests),
+
+                          counter(
+                            'صار عندن مطرح',
+                            totalSeated,
+                            numberColor: const Color(0xFF27B7B2),
+                          ),
+
+                          counter(
+                            'بعدن ناطرين',
+                            remaining,
+                            numberColor: const Color(0xFFF6F0E7),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 20),
+                      Text(
+                        '${widget.tables} طاولات • ${widget.seats} كراسي بكل طاولة',
+                        style: const TextStyle(
+                          color: Color(0xFFD8B982),
+                          fontSize: 14,
+                        ),
+                      ),
+
+                      const SizedBox(height: 15),
+
+                      progressBar(),
+
+                      const SizedBox(height: 25),
+                      tablesGrid(scrollable: false),
+
+                      const SizedBox(height: 15),
+
+                      Text(
+                        'اخترت طاولة رقم $selectedTable',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          color: Color(0xFFD8B982),
+                        ),
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 20),
-                  Text(
-                    '${widget.tables} طاولات • ${widget.seats} كراسي بكل طاولة',
-                    style: const TextStyle(
-                      color: Color(0xFFD8B982),
-                      fontSize: 14,
-                    ),
-                  ),
-
-                  const SizedBox(height: 15),
-
-                  progressBar(),
-
-                  const SizedBox(height: 25),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final columns = (constraints.maxWidth / 200)
-                          .floor()
-                          .clamp(1, 5)
-                          .toInt();
-
-                      final cardWidth = (constraints.maxWidth / columns - 12)
-                          .clamp(0.0, 200.0)
-                          .toDouble();
-                      final rowCount = (widget.tables / columns).ceil();
-                      return ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: rowCount + 1,
-                        itemBuilder: (context, row) {
-                          if (row == rowCount) {
-                            return guestPanel();
-                          }
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                for (
-                                  int index = row * columns;
-                                  index < (row + 1) * columns &&
-                                      index < widget.tables;
-                                  index++
-                                )
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                    ),
-                                    child: SizedBox(
-                                      width: cardWidth,
-                                      height: 190,
-                                      child: TableCard(
-                                        number: index + 1,
-                                        seats: widget.seats,
-                                        occupied: guestsByTable[index].length,
-                                        selected: selectedTable == index + 1,
-                                        onTap: () {
-                                          if (selectedTable != index + 1) {
-                                            guestController.clear();
-
-                                            setState(() {
-                                              selectedTable = index + 1;
-                                            });
-                                          }
-
-                                          focusGuestInput();
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-
-                  const SizedBox(height: 15),
-
-                  Text(
-                    'اخترت طاولة رقم $selectedTable',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      color: Color(0xFFD8B982),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
-        ),
+            ), // SingleChildScrollView
+
+            if (guestPopupOpen) guestPopup(),
+          ],
+        ), // Stack
       ), // SafeArea
-    ); // Scaffold
+    ); // Scaffold// Scaffold
   }
 }
