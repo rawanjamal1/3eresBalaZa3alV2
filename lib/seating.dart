@@ -96,6 +96,102 @@ class _SeatingState extends State<Seating> {
     );
   }
 
+  Future<void> removeGuest(int index) async {
+    final currentGuests = guestsByTable[selectedTable - 1];
+    final name = currentGuests[index];
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF123B45),
+          title: const Text(
+            'متأكّد بدك تشيل المعزوم؟',
+            textDirection: TextDirection.rtl,
+            style: TextStyle(color: Color(0xFFD8B982)),
+          ),
+          content: Text(name, style: const TextStyle(color: Color(0xFFF6F0E7))),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('تراجع'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text(
+                'إلغاء حجز الكرسي',
+                style: TextStyle(color: Colors.redAccent),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || confirmed != true) return;
+
+    setState(() {
+      currentGuests.removeAt(index);
+    });
+
+    showMessage('صار في كرسي فاضي!');
+  }
+
+  Future<void> moveGuest(int index) async {
+    final source = selectedTable - 1;
+    final name = guestsByTable[source][index];
+
+    final availableTables = <int>[];
+
+    for (int i = 0; i < guestsByTable.length; i++) {
+      if (i != source && guestsByTable[i].length < widget.seats) {
+        availableTables.add(i);
+      }
+    }
+
+    if (availableTables.isEmpty) {
+      showMessage('ما في مطرح بطاولة تانية!');
+      return;
+    }
+
+    final target = await showDialog<int>(
+      context: context,
+      builder: (context) {
+        return SimpleDialog(
+          backgroundColor: const Color(0xFF123B45),
+          title: const Text(
+            'بدنا نغيّرله مطرح؟',
+            textDirection: TextDirection.rtl,
+            style: TextStyle(color: Color(0xFFD8B982)),
+          ),
+          children: [
+            for (final table in availableTables)
+              SimpleDialogOption(
+                onPressed: () {
+                  Navigator.pop(context, table);
+                },
+                child: Text(
+                  'طاولة ${table + 1} — '
+                  '${guestsByTable[table].length}/${widget.seats}',
+                  textDirection: TextDirection.rtl,
+                  style: const TextStyle(color: Color(0xFFF6F0E7)),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+
+    if (!mounted || target == null) return;
+
+    setState(() {
+      guestsByTable[source].removeAt(index);
+      guestsByTable[target].add(name);
+    });
+
+    showMessage('نقلناه عالطاولة رقم ${target + 1}!');
+  }
+
   Widget guestPanel() {
     final currentGuests = guestsByTable[selectedTable - 1];
 
@@ -179,12 +275,33 @@ class _SeatingState extends State<Seating> {
                     currentGuests[i],
                     style: const TextStyle(color: Color(0xFFF6F0E7)),
                   ),
-                  trailing: Text(
-                    '${i + 1}',
-                    style: const TextStyle(color: Color(0xFFD8B982)),
-                  ),
-                ),
-              ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        onPressed: () {
+                          moveGuest(i);
+                        },
+                        icon: const Icon(
+                          Icons.swap_horiz,
+                          color: Color(0xFFD8B982),
+                        ),
+                        tooltip: 'نقل المعزوم',
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          removeGuest(i);
+                        },
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          color: Colors.redAccent,
+                        ),
+                        tooltip: 'حذف المعزوم',
+                      ),
+                    ],
+                  ), // Row
+                ), // ListTile
+              ), // Card
           ],
         ),
       ),
