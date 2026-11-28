@@ -271,6 +271,13 @@ class _SeatingState extends State<Seating> {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(15),
                 ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  borderSide: const BorderSide(
+                    color: Color(0xFFD8B982),
+                    width: 1.5,
+                  ),
+                ),
               ),
               onSubmitted: (value) {
                 addGuest();
@@ -493,10 +500,9 @@ class _SeatingState extends State<Seating> {
   Widget tablesGrid() {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = (constraints.maxWidth / 200)
-            .floor()
-            .clamp(1, 5)
-            .toInt();
+        final columns = constraints.maxWidth < 400
+            ? (constraints.maxWidth >= 340 ? 2 : 1)
+            : (constraints.maxWidth / 200).floor().clamp(1, 5).toInt();
 
         final cardWidth = (constraints.maxWidth / columns - 12)
             .clamp(0.0, 200.0)

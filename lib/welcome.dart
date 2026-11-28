@@ -79,15 +79,18 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
               ),
               const SizedBox(height: 15),
               animate(
-                const Text(
-                  'لأنّ الفرحة بتجمعنا... والطاولات بتفرّقنا!',
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'ElMessiri',
-                    fontWeight: FontWeight.w500,
-                    fontSize: 24,
-                    color: Color(0xFFD8B982),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    'لأنّ الفرحة بتجمعنا... والطاولات بتفرّقنا!',
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'ElMessiri',
+                      fontWeight: FontWeight.w500,
+                      fontSize: 24,
+                      color: Color(0xFFD8B982),
+                    ),
                   ),
                 ),
                 0.20,
