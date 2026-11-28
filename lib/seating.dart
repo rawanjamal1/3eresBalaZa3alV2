@@ -364,9 +364,9 @@ class _SeatingState extends State<Seating> {
 
           Center(
             child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0.85, end: 1.0),
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutBack,
+              tween: Tween<double>(begin: 0.95, end: 1.0),
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
               builder: (context, value, child) {
                 return Transform.scale(scale: value, child: child);
               },
@@ -498,24 +498,21 @@ class _SeatingState extends State<Seating> {
   }
 
   Widget tablesGrid() {
-    return LayoutBuilder(
+    return SliverLayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth < 400
-            ? (constraints.maxWidth >= 340 ? 2 : 1)
-            : (constraints.maxWidth / 200).floor().clamp(1, 5).toInt();
+        final width = constraints.crossAxisExtent;
 
-        final cardWidth = (constraints.maxWidth / columns - 12)
-            .clamp(0.0, 200.0)
-            .toDouble();
+        final columns = width < 400
+            ? (width >= 340 ? 2 : 1)
+            : (width / 200).floor().clamp(1, 5).toInt();
+
+        final cardWidth = (width / columns - 12).clamp(0.0, 200.0).toDouble();
 
         final rowCount = (widget.tables / columns).ceil();
 
-        return ListView.builder(
-          primary: false,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: rowCount,
-          itemBuilder: (context, row) {
+        return SliverFixedExtentList(
+          itemExtent: 202,
+          delegate: SliverChildBuilderDelegate((context, row) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Row(
@@ -554,7 +551,7 @@ class _SeatingState extends State<Seating> {
                 ],
               ),
             );
-          },
+          }, childCount: rowCount),
         );
       },
     );
@@ -569,112 +566,122 @@ class _SeatingState extends State<Seating> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SingleChildScrollView(
-              child: Directionality(
-                textDirection: TextDirection.rtl,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: AppBar(
-                          primary: false,
-                          title: const Text('قاعة العرس'),
-                          backgroundColor: const Color(0xFF123B45),
-                          foregroundColor: const Color(0xFFD8B982),
-                        ),
-                      ),
-
-                      const SizedBox(height: 15),
-                      const Text(
-                        'كل واحد إلو مطرح!',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'ElMessiri',
-                          fontWeight: FontWeight.w500,
-                          fontSize: 32,
-                          color: Color(0xFFF6F0E7),
-                        ),
-                      ),
-
-                      const Text(
-                        'اختار طاولة وبلّش وزّع المعازيم',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Color(0xFFD8B982)),
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: 10,
-                        runSpacing: 10,
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
                         children: [
-                          counter('كل المعازيم', widget.guests),
-
-                          counter(
-                            'صار عندن مطرح',
-                            totalSeated,
-                            numberColor: const Color(0xFF27B7B2),
+                          Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: AppBar(
+                              primary: false,
+                              title: const Text('قاعة العرس'),
+                              backgroundColor: const Color(0xFF123B45),
+                              foregroundColor: const Color(0xFFD8B982),
+                            ),
                           ),
 
-                          counter(
-                            'بعدن ناطرين',
-                            remaining,
-                            numberColor: const Color(0xFFF6F0E7),
+                          const SizedBox(height: 15),
+                          const Text(
+                            'كل واحد إلو مطرح!',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'ElMessiri',
+                              fontWeight: FontWeight.w500,
+                              fontSize: 32,
+                              color: Color(0xFFF6F0E7),
+                            ),
                           ),
+
+                          const Text(
+                            'اختار طاولة وبلّش وزّع المعازيم',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Color(0xFFD8B982)),
+                          ),
+
+                          const SizedBox(height: 20),
+
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              counter('كل المعازيم', widget.guests),
+
+                              counter(
+                                'صار عندن مطرح',
+                                totalSeated,
+                                numberColor: const Color(0xFF27B7B2),
+                              ),
+
+                              counter(
+                                'بعدن ناطرين',
+                                remaining,
+                                numberColor: const Color(0xFFF6F0E7),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 20),
+                          Text(
+                            '${widget.tables} طاولات • ${widget.seats} كراسي بكل طاولة',
+                            style: const TextStyle(
+                              color: Color(0xFFD8B982),
+                              fontSize: 14,
+                            ),
+                          ),
+
+                          const SizedBox(height: 15),
+
+                          progressBar(),
+                          const SizedBox(height: 15),
+
+                          ElevatedButton.icon(
+                            onPressed: () async {
+                              try {
+                                await exportWeddingPdf(
+                                  guests: widget.guests,
+                                  seats: widget.seats,
+                                  guestsByTable: guestsByTable,
+                                );
+                              } catch (e) {
+                                if (!mounted) return;
+                                showMessage(
+                                  'ما زبط تحميل الملف، جرّب مرة تانية!',
+                                );
+                                debugPrint('$e');
+                              }
+                            },
+                            icon: const Icon(Icons.picture_as_pdf_outlined),
+                            label: const Text(
+                              'Export PDF',
+                              style: TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFD8B982),
+                              foregroundColor: const Color(0xFF0D202B),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 25,
+                                vertical: 16,
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 25),
                         ],
                       ),
-
-                      const SizedBox(height: 20),
-                      Text(
-                        '${widget.tables} طاولات • ${widget.seats} كراسي بكل طاولة',
-                        style: const TextStyle(
-                          color: Color(0xFFD8B982),
-                          fontSize: 14,
-                        ),
-                      ),
-
-                      const SizedBox(height: 15),
-
-                      progressBar(),
-                      const SizedBox(height: 15),
-
-                      ElevatedButton.icon(
-                        onPressed: () async {
-                          try {
-                            await exportWeddingPdf(
-                              guests: widget.guests,
-                              seats: widget.seats,
-                              guestsByTable: guestsByTable,
-                            );
-                          } catch (e) {
-                            if (!mounted) return;
-                            showMessage('ما زبط تحميل الملف، جرّب مرة تانية!');
-                            debugPrint('$e');
-                          }
-                        },
-                        icon: const Icon(Icons.picture_as_pdf_outlined),
-                        label: const Text(
-                          'Export PDF',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFD8B982),
-                          foregroundColor: const Color(0xFF0D202B),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 25,
-                            vertical: 16,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 25),
-                      tablesGrid(),
-                    ],
+                    ),
                   ),
-                ),
+
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    sliver: tablesGrid(),
+                  ),
+                ],
               ),
             ), // SingleChildScrollView
 

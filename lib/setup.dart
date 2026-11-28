@@ -155,7 +155,7 @@ class _SetupState extends State<Setup> {
                           ),
 
                           AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 350),
+                            duration: const Duration(milliseconds: 180),
                             transitionBuilder: (child, animation) {
                               return ScaleTransition(
                                 scale: animation,
@@ -179,14 +179,40 @@ class _SetupState extends State<Setup> {
                             child: ElevatedButton(
                               onPressed: isValid
                                   ? () {
+                                      FocusScope.of(context).unfocus();
+
                                       Navigator.push(
                                         context,
-                                        MaterialPageRoute(
-                                          builder: (context) => Seating(
-                                            guests: guests,
-                                            seats: seats,
-                                            tables: tables,
+                                        PageRouteBuilder<void>(
+                                          transitionDuration: const Duration(
+                                            milliseconds: 200,
                                           ),
+                                          reverseTransitionDuration:
+                                              const Duration(milliseconds: 150),
+                                          pageBuilder:
+                                              (
+                                                context,
+                                                animation,
+                                                secondaryAnimation,
+                                              ) {
+                                                return Seating(
+                                                  guests: guests,
+                                                  seats: seats,
+                                                  tables: tables,
+                                                );
+                                              },
+                                          transitionsBuilder:
+                                              (
+                                                context,
+                                                animation,
+                                                secondaryAnimation,
+                                                child,
+                                              ) {
+                                                return FadeTransition(
+                                                  opacity: animation,
+                                                  child: child,
+                                                );
+                                              },
                                         ),
                                       );
                                     }

@@ -29,7 +29,7 @@ class TableCard extends StatelessWidget {
       child: Transform.rotate(
         angle: angle + math.pi / 2,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 450),
+          duration: const Duration(milliseconds: 180),
           width: 16,
           height: 12,
           decoration: BoxDecoration(
@@ -50,7 +50,7 @@ class TableCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: selected ? const Color(0xFF214650) : const Color(0xFF12313D),
@@ -63,7 +63,7 @@ class TableCard extends StatelessWidget {
             if (selected)
               BoxShadow(
                 color: const Color(0xFFD8B982).withAlpha(70),
-                blurRadius: 18,
+                blurRadius: 8,
               ),
           ],
         ),
