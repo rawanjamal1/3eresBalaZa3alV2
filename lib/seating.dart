@@ -20,6 +20,8 @@ class Seating extends StatefulWidget {
 class _SeatingState extends State<Seating> {
   int selectedTable = 1;
   final guestController = TextEditingController();
+  final guestFocusNode = FocusNode();
+  final guestInputKey = GlobalKey();
 
   late final List<List<String>> guestsByTable;
 
@@ -33,6 +35,7 @@ class _SeatingState extends State<Seating> {
   @override
   void dispose() {
     guestController.dispose();
+    guestFocusNode.dispose();
     super.dispose();
   }
 
@@ -54,7 +57,29 @@ class _SeatingState extends State<Seating> {
     return totalSeated / widget.guests;
   }
 
+  void focusGuestInput() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+
+      final inputContext = guestInputKey.currentContext;
+
+      if (inputContext != null) {
+        await Scrollable.ensureVisible(
+          inputContext,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeInOut,
+          alignment: 0.3,
+        );
+      }
+
+      if (!mounted) return;
+
+      guestFocusNode.requestFocus();
+    });
+  }
+
   void addGuest() {
+    guestFocusNode.requestFocus();
     final name = guestController.text.trim();
 
     final currentGuests = guestsByTable[selectedTable - 1];
@@ -221,6 +246,8 @@ class _SeatingState extends State<Seating> {
 
             TextField(
               controller: guestController,
+              focusNode: guestFocusNode,
+              key: guestInputKey,
               style: const TextStyle(color: Color(0xFFF6F0E7)),
               decoration: InputDecoration(
                 labelText: 'اسم المعزوم الكامل',
@@ -525,6 +552,8 @@ class _SeatingState extends State<Seating> {
                                               selectedTable = index + 1;
                                             });
                                           }
+
+                                          focusGuestInput();
                                         },
                                       ),
                                     ),
