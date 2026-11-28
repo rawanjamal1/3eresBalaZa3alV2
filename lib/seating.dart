@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'components/table_card.dart';
+import 'components/pdf_export.dart';
 
 class Seating extends StatefulWidget {
   final int guests;
@@ -632,6 +633,36 @@ class _SeatingState extends State<Seating> {
                       const SizedBox(height: 15),
 
                       progressBar(),
+                      const SizedBox(height: 15),
+
+                      ElevatedButton.icon(
+                        onPressed: () async {
+                          try {
+                            await exportWeddingPdf(
+                              guests: widget.guests,
+                              seats: widget.seats,
+                              guestsByTable: guestsByTable,
+                            );
+                          } catch (e) {
+                            if (!mounted) return;
+                            showMessage('ما زبط تحميل الملف، جرّب مرة تانية!');
+                            debugPrint('$e');
+                          }
+                        },
+                        icon: const Icon(Icons.picture_as_pdf_outlined),
+                        label: const Text(
+                          'Export PDF',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFD8B982),
+                          foregroundColor: const Color(0xFF0D202B),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 25,
+                            vertical: 16,
+                          ),
+                        ),
+                      ),
 
                       const SizedBox(height: 25),
                       tablesGrid(),
