@@ -36,16 +36,28 @@ class _SeatingState extends State<Seating> {
     super.dispose();
   }
 
+  int get totalSeated {
+    int total = 0;
+
+    for (final table in guestsByTable) {
+      total += table.length;
+    }
+
+    return total;
+  }
+
+  int get remaining {
+    return widget.guests - totalSeated;
+  }
+
+  double get progress {
+    return totalSeated / widget.guests;
+  }
+
   void addGuest() {
     final name = guestController.text.trim();
 
     final currentGuests = guestsByTable[selectedTable - 1];
-
-    int totalSeated = 0;
-
-    for (final table in guestsByTable) {
-      totalSeated += table.length;
-    }
 
     if (name.isEmpty) {
       showMessage('اكتب اسم المعزوم أول شي!');
@@ -179,7 +191,75 @@ class _SeatingState extends State<Seating> {
     );
   }
 
-  Widget counter(String label, int value) {
+  Widget progressBar() {
+    return Center(
+      child: Container(
+        width: 450,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: const Color(0xFF123B45),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'قديش خلّصنا؟',
+                  style: TextStyle(color: Color(0xFFF6F0E7)),
+                ),
+                Text(
+                  '${(progress * 100).round()}%',
+                  style: const TextStyle(
+                    color: Color(0xFFD8B982),
+                    fontSize: 22,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 15),
+
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: progress),
+              duration: const Duration(milliseconds: 500),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, child) {
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: LinearProgressIndicator(
+                    value: value,
+                    minHeight: 12,
+                    backgroundColor: const Color(0xFF0D202B),
+                    color: const Color(0xFF27B7B2),
+                  ),
+                );
+              },
+            ),
+
+            const SizedBox(height: 15),
+
+            Text(
+              remaining == 0
+                  ? 'كل واحد صار إلو مطرح... عرس بلا زعل! 🎉'
+                  : totalSeated == 0
+                  ? 'يلا نبلّش قبل ما يزعلوا!'
+                  : 'شوي شوي ومنخلّص بلا زعل! 😂',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Color(0xFFD8B982), fontSize: 13),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget counter(
+    String label,
+    int value, {
+    Color numberColor = const Color(0xFFD8B982),
+  }) {
     return Container(
       width: 100,
       padding: const EdgeInsets.all(12),
@@ -189,10 +269,7 @@ class _SeatingState extends State<Seating> {
       ),
       child: Column(
         children: [
-          Text(
-            '$value',
-            style: const TextStyle(color: Color(0xFFD8B982), fontSize: 25),
-          ),
+          Text('$value', style: TextStyle(color: numberColor, fontSize: 25)),
           Text(
             label,
             textAlign: TextAlign.center,
@@ -251,14 +328,36 @@ class _SeatingState extends State<Seating> {
                     spacing: 10,
                     runSpacing: 10,
                     children: [
-                      counter('المعازيم', widget.guests),
-                      counter('الطاولات', widget.tables),
-                      counter('الكراسي', widget.seats),
+                      counter('كل المعازيم', widget.guests),
+
+                      counter(
+                        'صار عندن مطرح',
+                        totalSeated,
+                        numberColor: const Color(0xFF27B7B2),
+                      ),
+
+                      counter(
+                        'بعدن ناطرين',
+                        remaining,
+                        numberColor: const Color(0xFFF6F0E7),
+                      ),
                     ],
                   ),
 
                   const SizedBox(height: 20),
+                  Text(
+                    '${widget.tables} طاولات • ${widget.seats} كراسي بكل طاولة',
+                    style: const TextStyle(
+                      color: Color(0xFFD8B982),
+                      fontSize: 14,
+                    ),
+                  ),
 
+                  const SizedBox(height: 15),
+
+                  progressBar(),
+
+                  const SizedBox(height: 25),
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final columns = (constraints.maxWidth / 200)
