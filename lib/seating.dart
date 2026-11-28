@@ -22,7 +22,6 @@ class _SeatingState extends State<Seating> {
   final guestController = TextEditingController();
   final guestFocusNode = FocusNode();
   bool guestPopupOpen = false;
-  final guestInputKey = GlobalKey();
 
   late final List<List<String>> guestsByTable;
 
@@ -257,7 +256,7 @@ class _SeatingState extends State<Seating> {
             TextField(
               controller: guestController,
               focusNode: guestFocusNode,
-              key: guestInputKey,
+
               style: const TextStyle(color: Color(0xFFF6F0E7)),
               decoration: InputDecoration(
                 labelText: 'اسم المعزوم الكامل',
@@ -490,7 +489,7 @@ class _SeatingState extends State<Seating> {
     );
   }
 
-  Widget tablesGrid({required bool scrollable}) {
+  Widget tablesGrid() {
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = (constraints.maxWidth / 200)
@@ -506,10 +505,8 @@ class _SeatingState extends State<Seating> {
 
         return ListView.builder(
           primary: false,
-          shrinkWrap: !scrollable,
-          physics: scrollable
-              ? const ClampingScrollPhysics()
-              : const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
           itemCount: rowCount,
           itemBuilder: (context, row) {
             return Padding(
@@ -637,17 +634,7 @@ class _SeatingState extends State<Seating> {
                       progressBar(),
 
                       const SizedBox(height: 25),
-                      tablesGrid(scrollable: false),
-
-                      const SizedBox(height: 15),
-
-                      Text(
-                        'اخترت طاولة رقم $selectedTable',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          color: Color(0xFFD8B982),
-                        ),
-                      ),
+                      tablesGrid(),
                     ],
                   ),
                 ),
