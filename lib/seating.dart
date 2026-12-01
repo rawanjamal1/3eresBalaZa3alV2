@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'components/table_card.dart';
 import 'components/pdf_export.dart';
+import 'models/guest.dart';
+import 'models/wedding.dart';
 
 class Seating extends StatefulWidget {
   final int guests;
@@ -24,13 +26,14 @@ class _SeatingState extends State<Seating> {
   final guestFocusNode = FocusNode();
   bool guestPopupOpen = false;
 
-  late final List<List<String>> guestsByTable;
+  late final Wedding wedding;
+  int nextGuestId = 1;
 
   @override
   void initState() {
     super.initState();
 
-    guestsByTable = List.generate(widget.tables, (index) => <String>[]);
+    wedding = Wedding(totalGuests: widget.guests, seatsPerTable: widget.seats);
   }
 
   @override
@@ -40,23 +43,11 @@ class _SeatingState extends State<Seating> {
     super.dispose();
   }
 
-  int get totalSeated {
-    int total = 0;
+  int get totalSeated => wedding.totalSeated;
 
-    for (final table in guestsByTable) {
-      total += table.length;
-    }
+  int get remaining => wedding.remaining;
 
-    return total;
-  }
-
-  int get remaining {
-    return widget.guests - totalSeated;
-  }
-
-  double get progress {
-    return totalSeated / widget.guests;
-  }
+  double get progress => wedding.progress;
 
   void focusGuestInput() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -68,44 +59,52 @@ class _SeatingState extends State<Seating> {
 
   void addGuest() {
     guestFocusNode.requestFocus();
-    final name = guestController.text.trim();
 
-    final currentGuests = guestsByTable[selectedTable - 1];
+    final name = guestController.text.trim();
+    final currentTable = wedding.tables[selectedTable - 1];
 
     if (name.isEmpty) {
       showMessage('اكتب اسم المعزوم أول شي!');
       return;
     }
-    for (int i = 0; i < guestsByTable.length; i++) {
-      for (final guest in guestsByTable[i]) {
-        if (guest.toLowerCase() == name.toLowerCase()) {
+
+    for (final table in wedding.tables) {
+      for (final guest in table.guests) {
+        if (guest.name.toLowerCase() == name.toLowerCase()) {
           showMessage(
-            'هالمعزوم قاعد عالطاولة رقم ${i + 1}، بدّك تقعده مطرحين؟ 😂',
+            'هالمعزوم قاعد عالطاولة رقم ${table.number}، بدّك تقعده مطرحين؟ 😂',
           );
           return;
         }
       }
     }
-    if (currentGuests.length >= widget.seats) {
+
+    if (currentTable.isFull) {
       showMessage('الطاولة فلّت! اختار طاولة تانية.');
       return;
     }
 
-    if (totalSeated >= widget.guests) {
+    if (wedding.remaining <= 0) {
       showMessage('كل المعازيم صار عندن مطرح!');
       return;
     }
 
     setState(() {
-      currentGuests.add(name);
+      final guest = Guest(
+        id: nextGuestId++,
+        name: name,
+        tableNumber: currentTable.number,
+      );
 
-      if (currentGuests.length >= widget.seats && totalSeated < widget.guests) {
+      currentTable.guests.add(guest);
+
+      if (currentTable.isFull && wedding.remaining > 0) {
         final currentIndex = selectedTable - 1;
 
-        for (int i = 1; i < guestsByTable.length; i++) {
-          final nextIndex = (currentIndex + i) % guestsByTable.length;
+        for (int i = 1; i < wedding.tables.length; i++) {
+          final nextIndex = (currentIndex + i) % wedding.tables.length;
 
-          if (guestsByTable[nextIndex].length < widget.seats) {
+          if (!wedding.tables[nextIndex].isFull) {
             selectedTable = nextIndex + 1;
             break;
           }
@@ -124,8 +123,8 @@ class _SeatingState extends State<Seating> {
   }
 
   Future<void> removeGuest(int index) async {
-    final currentGuests = guestsByTable[selectedTable - 1];
-    final name = currentGuests[index];
+    final currentGuests = wedding.tables[selectedTable - 1].guests;
+    final name = currentGuests[index].name;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -166,12 +165,12 @@ class _SeatingState extends State<Seating> {
 
   Future<void> moveGuest(int index) async {
     final source = selectedTable - 1;
-    final name = guestsByTable[source][index];
+    final guest = wedding.tables[source].guests[index];
 
     final availableTables = <int>[];
 
-    for (int i = 0; i < guestsByTable.length; i++) {
-      if (i != source && guestsByTable[i].length < widget.seats) {
+    for (int i = 0; i < wedding.tables.length; i++) {
+      if (i != source && !wedding.tables[i].isFull) {
         availableTables.add(i);
       }
     }
@@ -199,7 +198,7 @@ class _SeatingState extends State<Seating> {
                 },
                 child: Text(
                   'طاولة ${table + 1} — '
-                  '${guestsByTable[table].length}/${widget.seats}',
+                  '${wedding.tables[table].occupied}/${wedding.tables[table].capacity}',
                   textDirection: TextDirection.rtl,
                   style: const TextStyle(color: Color(0xFFF6F0E7)),
                 ),
@@ -212,8 +211,10 @@ class _SeatingState extends State<Seating> {
     if (!mounted || target == null) return;
 
     setState(() {
-      guestsByTable[source].removeAt(index);
-      guestsByTable[target].add(name);
+      wedding.tables[source].guests.remove(guest);
+      wedding.tables[target].guests.add(guest);
+
+      guest.tableNumber = wedding.tables[target].number;
     });
 
     showMessage('نقلناه عالطاولة رقم ${target + 1}!');
@@ -228,7 +229,7 @@ class _SeatingState extends State<Seating> {
   }
 
   Widget guestPanel() {
-    final currentGuests = guestsByTable[selectedTable - 1];
+    final currentGuests = wedding.tables[selectedTable - 1].guests;
 
     return Center(
       child: Container(
@@ -316,7 +317,7 @@ class _SeatingState extends State<Seating> {
                 child: ListTile(
                   leading: const Icon(Icons.person, color: Color(0xFF27B7B2)),
                   title: Text(
-                    currentGuests[i],
+                    currentGuests[i].name,
                     style: const TextStyle(color: Color(0xFFF6F0E7)),
                   ),
                   trailing: Row(
@@ -508,7 +509,7 @@ class _SeatingState extends State<Seating> {
 
         final cardWidth = (width / columns - 12).clamp(0.0, 200.0).toDouble();
 
-        final rowCount = (widget.tables / columns).ceil();
+        final rowCount = (wedding.tableCount / columns).ceil();
 
         return SliverFixedExtentList(
           itemExtent: 202,
@@ -520,7 +521,7 @@ class _SeatingState extends State<Seating> {
                 children: [
                   for (
                     int index = row * columns;
-                    index < (row + 1) * columns && index < widget.tables;
+                    index < (row + 1) * columns && index < wedding.tableCount;
                     index++
                   )
                     Padding(
@@ -531,7 +532,7 @@ class _SeatingState extends State<Seating> {
                         child: TableCard(
                           number: index + 1,
                           seats: widget.seats,
-                          occupied: guestsByTable[index].length,
+                          occupied: wedding.tables[index].occupied,
                           selected: selectedTable == index + 1,
                           onTap: () {
                             if (selectedTable != index + 1) {
@@ -628,7 +629,7 @@ class _SeatingState extends State<Seating> {
 
                           const SizedBox(height: 20),
                           Text(
-                            '${widget.tables} طاولات • ${widget.seats} كراسي بكل طاولة',
+                            '${wedding.tableCount} طاولات • ${widget.seats} كراسي بكل طاولة',
                             style: const TextStyle(
                               color: Color(0xFFD8B982),
                               fontSize: 14,
@@ -646,7 +647,13 @@ class _SeatingState extends State<Seating> {
                                 await exportWeddingPdf(
                                   guests: widget.guests,
                                   seats: widget.seats,
-                                  guestsByTable: guestsByTable,
+                                  guestsByTable: wedding.tables
+                                      .map(
+                                        (table) => table.guests
+                                            .map((guest) => guest.name)
+                                            .toList(),
+                                      )
+                                      .toList(),
                                 );
                               } catch (e) {
                                 if (!mounted) return;
