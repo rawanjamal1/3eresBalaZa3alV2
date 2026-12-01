@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'seating.dart';
+import 'models/wedding.dart';
 
 class Setup extends StatefulWidget {
   const Setup({super.key});
@@ -181,38 +181,11 @@ class _SetupState extends State<Setup> {
                                   ? () {
                                       FocusScope.of(context).unfocus();
 
-                                      Navigator.push(
+                                      Navigator.pop(
                                         context,
-                                        PageRouteBuilder<void>(
-                                          transitionDuration: const Duration(
-                                            milliseconds: 200,
-                                          ),
-                                          reverseTransitionDuration:
-                                              const Duration(milliseconds: 150),
-                                          pageBuilder:
-                                              (
-                                                context,
-                                                animation,
-                                                secondaryAnimation,
-                                              ) {
-                                                return Seating(
-                                                  guests: guests,
-                                                  seats: seats,
-                                                  tables: tables,
-                                                );
-                                              },
-                                          transitionsBuilder:
-                                              (
-                                                context,
-                                                animation,
-                                                secondaryAnimation,
-                                                child,
-                                              ) {
-                                                return FadeTransition(
-                                                  opacity: animation,
-                                                  child: child,
-                                                );
-                                              },
+                                        Wedding(
+                                          totalGuests: guests,
+                                          seatsPerTable: seats,
                                         ),
                                       );
                                     }

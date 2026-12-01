@@ -4,6 +4,8 @@ class Wedding {
   final int totalGuests;
   final int seatsPerTable;
   late final List<WeddingTable> tables;
+  int nextGuestId = 1;
+  void Function()? undoAction;
 
   Wedding({required this.totalGuests, required this.seatsPerTable}) {
     tables = List.generate(
@@ -27,4 +29,10 @@ class Wedding {
   int get remaining => totalGuests - totalSeated;
 
   double get progress => totalSeated / totalGuests;
+  bool get canUndo => undoAction != null;
+
+  void undo() {
+    undoAction?.call();
+    undoAction = null;
+  }
 }

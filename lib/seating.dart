@@ -5,16 +5,20 @@ import 'models/guest.dart';
 import 'models/wedding.dart';
 
 class Seating extends StatefulWidget {
-  final int guests;
-  final int seats;
-  final int tables;
+  final Wedding wedding;
+  final int initialTable;
+  final bool openInitialPopup;
 
   const Seating({
     super.key,
-    required this.guests,
-    required this.seats,
-    required this.tables,
+    required this.wedding,
+    this.initialTable = 1,
+    this.openInitialPopup = false,
   });
+
+  int get guests => wedding.totalGuests;
+  int get seats => wedding.seatsPerTable;
+  int get tables => wedding.tableCount;
 
   @override
   State<Seating> createState() => _SeatingState();
@@ -27,13 +31,14 @@ class _SeatingState extends State<Seating> {
   bool guestPopupOpen = false;
 
   late final Wedding wedding;
-  int nextGuestId = 1;
 
   @override
   void initState() {
     super.initState();
 
-    wedding = Wedding(totalGuests: widget.guests, seatsPerTable: widget.seats);
+    wedding = widget.wedding;
+    selectedTable = widget.initialTable;
+    guestPopupOpen = widget.openInitialPopup;
   }
 
   @override
@@ -91,12 +96,16 @@ class _SeatingState extends State<Seating> {
 
     setState(() {
       final guest = Guest(
-        id: nextGuestId++,
+        id: wedding.nextGuestId++,
         name: name,
         tableNumber: currentTable.number,
       );
 
       currentTable.guests.add(guest);
+      wedding.undoAction = () {
+        currentTable.guests.remove(guest);
+        guest.tableNumber = null;
+      };
 
       if (currentTable.isFull && wedding.remaining > 0) {
         final currentIndex = selectedTable - 1;
@@ -114,6 +123,16 @@ class _SeatingState extends State<Seating> {
 
     guestController.clear();
     focusGuestInput();
+  }
+
+  void undoLastAction() {
+    if (!wedding.canUndo) return;
+
+    setState(() {
+      wedding.undo();
+    });
+
+    showMessage('رجّعنا الوضع متل ما كان!');
   }
 
   void showMessage(String message) {
@@ -157,7 +176,15 @@ class _SeatingState extends State<Seating> {
     if (!mounted || confirmed != true) return;
 
     setState(() {
-      currentGuests.removeAt(index);
+      final removedGuest = currentGuests.removeAt(index);
+      final oldTableNumber = removedGuest.tableNumber;
+
+      removedGuest.tableNumber = null;
+
+      wedding.undoAction = () {
+        currentGuests.insert(index, removedGuest);
+        removedGuest.tableNumber = oldTableNumber;
+      };
     });
 
     showMessage('صار في كرسي فاضي!');
@@ -215,6 +242,11 @@ class _SeatingState extends State<Seating> {
       wedding.tables[target].guests.add(guest);
 
       guest.tableNumber = wedding.tables[target].number;
+      wedding.undoAction = () {
+        wedding.tables[target].guests.remove(guest);
+        wedding.tables[source].guests.insert(index, guest);
+        guest.tableNumber = source + 1;
+      };
     });
 
     showMessage('نقلناه عالطاولة رقم ${target + 1}!');
@@ -639,6 +671,17 @@ class _SeatingState extends State<Seating> {
                           const SizedBox(height: 15),
 
                           progressBar(),
+                          const SizedBox(height: 10),
+
+                          TextButton.icon(
+                            onPressed: wedding.canUndo ? undoLastAction : null,
+                            icon: const Icon(Icons.undo),
+                            label: const Text('تراجع عن آخر تعديل'),
+                            style: TextButton.styleFrom(
+                              foregroundColor: const Color(0xFFD8B982),
+                              disabledForegroundColor: const Color(0xFF526B74),
+                            ),
+                          ),
                           const SizedBox(height: 15),
 
                           ElevatedButton.icon(

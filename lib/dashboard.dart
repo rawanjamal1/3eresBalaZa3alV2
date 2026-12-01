@@ -1,8 +1,53 @@
 import 'package:flutter/material.dart';
 import 'setup.dart';
+import 'models/wedding.dart';
+import 'seating.dart';
+import 'guest_list.dart';
 
-class Dashboard extends StatelessWidget {
+class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
+
+  @override
+  State<Dashboard> createState() => _DashboardState();
+}
+
+class _DashboardState extends State<Dashboard> {
+  Wedding? wedding;
+
+  Future<void> openSeating() async {
+    if (wedding == null) {
+      final result = await Navigator.push<Wedding>(
+        context,
+        PageRouteBuilder<Wedding>(
+          transitionDuration: Duration.zero,
+          reverseTransitionDuration: Duration.zero,
+          pageBuilder: (context, animation, secondaryAnimation) {
+            return const Setup();
+          },
+        ),
+      );
+
+      if (!mounted || result == null) return;
+
+      setState(() {
+        wedding = result;
+      });
+    }
+
+    openPage(context, Seating(wedding: wedding!));
+  }
+
+  void openGuestList() {
+    if (wedding == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('بلّشي بهندسة المعازيم أول شي!')),
+      );
+
+      return;
+    }
+
+    openPage(context, GuestList(wedding: wedding!));
+  }
 
   Widget featureCard({
     required String title,
@@ -168,16 +213,14 @@ class Dashboard extends StatelessWidget {
                               title: 'هندسة المعازيم',
                               subtitle: 'Seating Planner',
                               icon: Icons.event_seat_outlined,
-                              onTap: () {
-                                openPage(context, const Setup());
-                              },
+                              onTap: openSeating,
                             ),
 
                             featureCard(
                               title: 'لائحة المعازيم',
                               subtitle: 'Guest Management',
                               icon: Icons.people_outline,
-                              onTap: () => comingSoon(context),
+                              onTap: openGuestList,
                             ),
 
                             featureCard(
