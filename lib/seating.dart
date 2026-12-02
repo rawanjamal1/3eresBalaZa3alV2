@@ -130,7 +130,8 @@ class _SeatingState extends State<Seating> {
     setState(() {
       final guest = Guest(
         id: wedding.nextGuestId++,
-        name: name,
+        firstName: firstName,
+        lastName: lastName,
         group: group,
         tableNumber: currentTable.number,
       );
@@ -178,14 +179,13 @@ class _SeatingState extends State<Seating> {
   }
 
   Future<void> editGuest(Guest guest) async {
-    final oldName = guest.name;
+    final oldFirstName = guest.firstName;
+    final oldLastName = guest.lastName;
     final oldGroup = guest.group;
 
-    final parts = guest.name.trim().split(RegExp(r'\s+'));
+    final firstController = TextEditingController(text: guest.firstName);
 
-    final firstController = TextEditingController(text: parts.first);
-
-    final lastController = TextEditingController(text: parts.skip(1).join(' '));
+    final lastController = TextEditingController(text: guest.lastName);
 
     final editGroupController = TextEditingController(text: guest.group);
 
@@ -263,6 +263,8 @@ class _SeatingState extends State<Seating> {
 
     await route.completed;
 
+    final newFirstName = firstController.text.trim();
+    final newLastName = lastController.text.trim();
     final newName =
         '${firstController.text.trim()} '
         '${lastController.text.trim()}';
@@ -286,11 +288,11 @@ class _SeatingState extends State<Seating> {
     }
 
     setState(() {
-      guest.name = newName;
+      guest.updateName(newFirstName, newLastName);
       guest.group = newGroup;
 
       wedding.undoAction = () {
-        guest.name = oldName;
+        guest.updateName(oldFirstName, oldLastName);
         guest.group = oldGroup;
       };
     });
