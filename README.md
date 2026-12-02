@@ -1,98 +1,172 @@
-# عرس بلا زعل | Wedding Seating Planner
+# عرس بلا زعل | Wedding Management System
 
 > لأنّ الفرحة بتجمعنا... والطاولات بتفرّقنا!
 
-A Flutter application designed to simplify wedding guest seating
-and table arrangements in an interactive and user-friendly way.
+A Flutter application designed to make wedding planning
+easier, more organized, and less stressful.
 
 ## Live Demo
 
-[Open Wedding Seating Planner](https://3eresbalaza3al.netlify.app)
+[Open Wedding App](https://3eresbalaza3al.netlify.app)
 
-## About the Project
+## Course Information
 
-This application helps wedding organizers calculate the required
-number of tables, assign guests to seats, and manage seating
-arrangements easily.
+- Course: CSCI410 - Mobile Application Development
+- Instructor: Ahmad Trad
+- Framework: Flutter
+- Programming Language: Dart
 
-The project was developed for the CSCI410 Mobile Application course.
+## Project Overview
 
-## Features
+عرس بلا زعل helps users organize wedding guests,
+manage table reservations, and reduce seating conflicts.
 
-- Animated welcome screen
-- Automatic table calculation
-- Interactive round tables and chairs
-- Dynamic chair occupancy colors
-- Guest name validation
-- Duplicate guest prevention
-- Move and remove guests
-- Automatic switching between available tables
-- Live guest counters
-- Animated progress bar
-- Responsive desktop and mobile layout
-- Arabic and English PDF export
-- Optimized table rendering for large weddings
+The application provides an interactive Arabic interface
+with reusable components, responsive layouts, and
+object-oriented programming.
 
-## Application Screens
+## Implemented Features
 
-### 1. Welcome Page
+### Wedding Setup
 
-An animated introduction featuring wedding rings, custom Arabic
-typography, and a transition to the setup page.
+- Enter the total number of guests.
+- Specify the number of seats per table.
+- Automatically calculate the required number of tables.
+- Validate user inputs.
 
-### 2. Setup Page
+### Seating Planner
 
-The user enters the total number of guests and the number of
-seats per table. The required number of tables is calculated
-automatically.
+- Interactive round tables.
+- Manual and smart guest seating.
+- VIP table management.
+- Group-based seating suggestions.
+- Automatic selection of the next available table.
+- Real-time seating counters and progress.
 
-### 3. Seating Page
+### Guest Management
 
-The user can interact with tables, assign guests, manage seats,
-track seating progress, and export the final arrangement as a PDF.
+- Add guests using first and last names.
+- Edit guest information.
+- Remove guests.
+- Move guests between tables.
+- Prevent duplicate reservations.
+- Search guests by name or group.
+- Navigate directly to a guest's table.
+- Undo the latest guest management operation.
 
-## Technologies Used
+### PDF Export
 
-- Flutter
-- Dart
-- Material Design
-- Git and GitHub
-- Netlify
+- Export the wedding seating arrangement.
+- Display table numbers and guest names.
+- Support Arabic and English names.
 
-## Packages
+## Planned Features
 
-- pdf
-- printing
-- image
+- Attendance Management
+- Hall Designer
+- Wedding Invitations
+- Wedding Budget
+- Wedding Checklist
+
+## Object-Oriented Programming
+
+The project applies several OOP concepts:
+
+| Concept             | Implementation                             |
+| ------------------- | ------------------------------------------ |
+| Classes and Objects | Wedding, Guest, WeddingTable               |
+| Encapsulation       | Private guest names and wedding properties |
+| Inheritance         | MyAppBar, InstantRoute, Flutter widgets    |
+| Polymorphism        | Overridden build methods                   |
+| Composition         | Wedding contains tables and guests         |
+| Constructors        | Object initialization                      |
+| Named Constructors  | GuestCard.directory                        |
+| Getters             | Guest names, seating counters and progress |
+| Generics            | InstantRoute<T>                            |
+| Reusability         | Shared UI components                       |
 
 ## Project Structure
 
 ```text
 lib/
+├── components/
+│   ├── app_bar.dart
+│   ├── button.dart
+│   ├── category.dart
+│   ├── counter_card.dart
+│   ├── edit_dialog.dart
+│   ├── feature.dart
+│   ├── guest_card.dart
+│   ├── header.dart
+│   ├── input.dart
+│   ├── pdf_export.dart
+│   ├── rings.dart
+│   ├── route.dart
+│   └── table_card.dart
+├── models/
+│   ├── guest.dart
+│   ├── wedding.dart
+│   └── wedding_table.dart
+├── theme/
+│   ├── colors.dart
+│   └── styles.dart
 ├── main.dart
 ├── welcome.dart
+├── dashboard.dart
 ├── setup.dart
 ├── seating.dart
-└── components/
-    ├── rings.dart
-    ├── entrance.dart
-    ├── table_card.dart
-    └── pdf_export.dart
+└── guest_list.dart
+
+test/
+├── wedding_test.dart
+└── widget_test.dart
 ```
 
-## Running the Project
+## Application Architecture
 
-Clone the repository:
+The application separates the user interface from
+the main business logic.
 
-```bash
-git clone https://github.com/rawanjamal1/3eresBalaZa3alV2.git
-```
+- Models manage wedding data and operations.
+- Components provide reusable interface elements.
+- Pages manage user interactions and navigation.
+- Theme files centralize colors and text styles.
 
-Navigate to the project directory:
+## Design
 
-```bash
-cd 3eresBalaZa3alV2
-```
+The application uses a wedding-inspired visual identity.
+
+- Dark Navy: #0D202B
+- Deep Teal: #123B45
+- Gold: #D8B982
+- Turquoise: #27B7B2
+- Ivory: #F6F0E7
+
+Typography:
+
+- Alexandria
+- ElMessiri
+- Rakkas
+
+## Automated Testing
+
+The project includes 32 automated tests.
+
+| Test Type    | Passed | Failed |
+| ------------ | -----: | -----: |
+| Unit Tests   |     23 |      0 |
+| Widget Tests |      9 |      0 |
+| Total        |     32 |      0 |
+
+Unit tests cover wedding calculations, guest validation,
+smart seating, editing, moving, deleting, and undo logic.
+
+Widget tests cover navigation, guest registration,
+editing dialogs, searching, and table selection.
+
+## Getting Started
+
+Make sure Flutter SDK is installed.
 
 Install dependencies:
 
@@ -106,29 +180,32 @@ Run the application:
 flutter run -d chrome
 ```
 
-## Build for Web
+Run automated tests:
 
 ```bash
-flutter build web --release
+flutter test
+```
+
+Build the web application:
+
+```bash
+flutter build web
 ```
 
 ## Data Management
 
-The application does not use a database or backend server.
-Guest information is managed locally in memory during the
-current session.
+The application does not use a database.
 
-Users can export their seating arrangements as a PDF before
-closing or refreshing the application.
+Wedding information is stored in memory and shared
+between screens during the current application session.
 
-## Academic Information
+Data resets when the application is restarted or
+the browser is refreshed.
 
-- University: Lebanese International University (LIU)
-- Course: CSCI410 - Mobile Application
-- Project: Project 1
-- Academic Year: 2026–2027
-- Developer: Rawan Jamal
+## Project Status
 
----
+The seating planner and guest management features
+are implemented and tested.
 
-Made with Flutter and a little wedding drama.
+Additional wedding management features are planned
+for future development.
