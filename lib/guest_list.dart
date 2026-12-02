@@ -5,6 +5,8 @@ import 'seating.dart';
 import 'theme/colors.dart';
 import 'theme/styles.dart';
 import 'components/app_bar.dart';
+import 'components/input.dart';
+import 'components/counter_card.dart';
 
 class GuestList extends StatefulWidget {
   final Wedding wedding;
@@ -79,22 +81,14 @@ class _GuestListState extends State<GuestList> {
 
   Widget counter(String label, int value, Color color) {
     return Expanded(
-      child: Container(
+      child: CounterCard(
+        label: label,
+        value: value,
+        numberColor: color,
+        width: null,
+        numberSize: 28,
         padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: Column(
-          children: [
-            Text('$value', style: TextStyle(color: color, fontSize: 28)),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.ivory, fontSize: 13),
-            ),
-          ],
-        ),
+        labelStyle: AppTextStyles.body.copyWith(fontSize: 13),
       ),
     );
   }
@@ -168,8 +162,12 @@ class _GuestListState extends State<GuestList> {
 
                     const SizedBox(height: 20),
 
-                    TextField(
+                    CustomInput(
+                      label: '',
+                      hint: 'فتّش عن اسم معزوم...',
                       controller: searchController,
+                      icon: Icons.search,
+                      fillColor: AppColors.surface,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (value) {
                         FocusScope.of(context).unfocus();
@@ -179,34 +177,15 @@ class _GuestListState extends State<GuestList> {
                           search = value;
                         });
                       },
-                      style: AppTextStyles.body,
-                      decoration: InputDecoration(
-                        hintText: 'فتّش عن اسم معزوم...',
-                        hintStyle: const TextStyle(color: AppColors.silver),
-                        prefixIcon: const Icon(
-                          Icons.search,
-                          color: AppColors.gold,
-                        ),
-                        suffixIcon: search.isNotEmpty
-                            ? IconButton(
-                                onPressed: clearSearch,
-                                icon: const Icon(
-                                  Icons.close,
-                                  color: AppColors.gold,
-                                ),
-                              )
-                            : null,
-                        filled: true,
-                        fillColor: AppColors.surface,
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(15),
-                          borderSide: const BorderSide(color: AppColors.border),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(15),
-                          borderSide: const BorderSide(color: AppColors.gold),
-                        ),
-                      ),
+                      suffixIcon: search.isNotEmpty
+                          ? IconButton(
+                              onPressed: clearSearch,
+                              icon: const Icon(
+                                Icons.close,
+                                color: AppColors.gold,
+                              ),
+                            )
+                          : null,
                     ),
 
                     const SizedBox(height: 20),

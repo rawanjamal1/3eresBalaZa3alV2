@@ -7,6 +7,9 @@ class CustomInput extends StatelessWidget {
   final String label;
   final TextEditingController controller;
   final bool requiredField;
+  final String? hint;
+  final Widget? suffixIcon;
+  final Color fillColor;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
@@ -21,6 +24,9 @@ class CustomInput extends StatelessWidget {
     required this.label,
     required this.controller,
     this.requiredField = false,
+    this.hint,
+    this.suffixIcon,
+    this.fillColor = AppColors.background,
     this.keyboardType,
     this.inputFormatters,
     this.onChanged,
@@ -55,10 +61,13 @@ class CustomInput extends StatelessWidget {
 
       decoration: InputDecoration(
         prefixIcon: icon == null ? null : Icon(icon, color: AppColors.gold),
-        labelText: label,
+        labelText: label.isEmpty ? null : label,
+        hintText: hint,
+        hintStyle: const TextStyle(color: AppColors.silver),
+        suffixIcon: suffixIcon,
         labelStyle: AppTextStyles.goldText,
         filled: true,
-        fillColor: AppColors.background,
+        fillColor: fillColor,
 
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
