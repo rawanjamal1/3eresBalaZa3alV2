@@ -10,6 +10,9 @@ class CustomButton extends StatelessWidget {
   final bool outlined;
   final bool fullWidth;
   final EdgeInsetsGeometry padding;
+  final Color? disabledBackgroundColor;
+  final Color? disabledForegroundColor;
+  final TextStyle textStyle;
 
   const CustomButton({
     super.key,
@@ -20,6 +23,9 @@ class CustomButton extends StatelessWidget {
     this.outlined = false,
     this.fullWidth = false,
     this.padding = const EdgeInsets.all(16),
+    this.disabledBackgroundColor,
+    this.disabledForegroundColor,
+    this.textStyle = AppTextStyles.button,
   });
 
   @override
@@ -44,6 +50,8 @@ class CustomButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.gold,
           foregroundColor: AppColors.background,
+          disabledBackgroundColor: disabledBackgroundColor,
+          disabledForegroundColor: disabledForegroundColor,
           padding: padding,
         ),
         child: buttonContent(),
@@ -60,11 +68,7 @@ class CustomButton extends StatelessWidget {
       children: [
         if (icon != null) ...[Icon(icon), const SizedBox(width: 8)],
         Flexible(
-          child: Text(
-            label,
-            style: AppTextStyles.button,
-            textAlign: TextAlign.center,
-          ),
+          child: Text(label, style: textStyle, textAlign: TextAlign.center),
         ),
       ],
     );

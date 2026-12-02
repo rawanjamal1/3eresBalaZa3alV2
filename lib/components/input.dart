@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../theme/colors.dart';
 import '../theme/styles.dart';
 
@@ -6,6 +7,10 @@ class CustomInput extends StatelessWidget {
   final String label;
   final TextEditingController controller;
   final bool requiredField;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+  final ValueChanged<String>? onChanged;
+  final double focusedBorderWidth;
   final FocusNode? focusNode;
   final IconData? icon;
   final TextInputAction textInputAction;
@@ -16,6 +21,10 @@ class CustomInput extends StatelessWidget {
     required this.label,
     required this.controller,
     this.requiredField = false,
+    this.keyboardType,
+    this.inputFormatters,
+    this.onChanged,
+    this.focusedBorderWidth = 1,
     this.focusNode,
 
     this.icon,
@@ -26,6 +35,9 @@ class CustomInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
+      onChanged: onChanged,
       controller: controller,
       focusNode: focusNode,
       textInputAction: textInputAction,
@@ -55,7 +67,10 @@ class CustomInput extends StatelessWidget {
 
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: AppColors.gold),
+          borderSide: BorderSide(
+            color: AppColors.gold,
+            width: focusedBorderWidth,
+          ),
         ),
       ),
     );

@@ -5,6 +5,8 @@ import 'theme/colors.dart';
 import 'theme/styles.dart';
 import 'components/app_bar.dart';
 import 'components/header.dart';
+import 'components/input.dart';
+import 'components/button.dart';
 
 class Setup extends StatefulWidget {
   const Setup({super.key});
@@ -53,18 +55,20 @@ class _SetupState extends State<Setup> {
     IconData icon,
     TextEditingController controller,
   ) {
-    return TextField(
+    return CustomInput(
+      label: label,
+      icon: icon,
       controller: controller,
       focusNode: controller == seatsController ? seatsFocusNode : null,
+      keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      focusedBorderWidth: 2,
       onChanged: (value) {
         setState(() {});
       },
-      keyboardType: TextInputType.number,
       textInputAction: controller == guestsController
           ? TextInputAction.next
           : TextInputAction.done,
-
       onSubmitted: (value) {
         if (controller == guestsController) {
           seatsFocusNode.requestFocus();
@@ -74,22 +78,6 @@ class _SetupState extends State<Setup> {
           FocusScope.of(context).unfocus();
         }
       },
-      style: AppTextStyles.body,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: AppTextStyles.goldText,
-        prefixIcon: Icon(icon, color: AppColors.gold),
-        filled: true,
-        fillColor: AppColors.background,
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: AppColors.gold, width: 2),
-        ),
-      ),
     );
   }
 
@@ -178,42 +166,29 @@ class _SetupState extends State<Setup> {
 
                           const SizedBox(height: 20),
 
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              focusNode: buttonFocusNode,
-                              onPressed: isValid
-                                  ? () {
-                                      FocusScope.of(context).unfocus();
-
-                                      Navigator.pop(
-                                        context,
-                                        Wedding(
-                                          totalGuests: guests,
-                                          seatsPerTable: seats,
-                                        ),
-                                      );
-                                    }
-                                  : null,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.gold,
-                                foregroundColor: AppColors.background,
-                                disabledBackgroundColor: const Color(
-                                  0xFF887653,
-                                ),
-                                disabledForegroundColor: const Color(
-                                  0xFFF6F0E7,
-                                ),
-                                padding: const EdgeInsets.all(18),
-                              ),
-                              child: const Text(
-                                'وزّع قبل ما يزعلوا',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                          CustomButton(
+                            label: 'وزّع قبل ما يزعلوا',
+                            focusNode: buttonFocusNode,
+                            fullWidth: true,
+                            padding: const EdgeInsets.all(18),
+                            disabledBackgroundColor: AppColors.disabledGold,
+                            disabledForegroundColor: AppColors.ivory,
+                            textStyle: AppTextStyles.button.copyWith(
+                              fontSize: 16,
                             ),
+                            onPressed: isValid
+                                ? () {
+                                    FocusScope.of(context).unfocus();
+
+                                    Navigator.pop(
+                                      context,
+                                      Wedding(
+                                        totalGuests: guests,
+                                        seatsPerTable: seats,
+                                      ),
+                                    );
+                                  }
+                                : null,
                           ),
                         ],
                       ),
