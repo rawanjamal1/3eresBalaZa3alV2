@@ -5,6 +5,7 @@ import 'models/guest.dart';
 import 'models/wedding.dart';
 import 'components/input.dart';
 import 'theme/colors.dart';
+import 'components/app_bar.dart';
 import 'theme/styles.dart';
 import 'components/counter_card.dart';
 import 'components/button.dart';
@@ -724,12 +725,7 @@ class _SeatingState extends State<Seating> {
                         children: [
                           Directionality(
                             textDirection: TextDirection.ltr,
-                            child: AppBar(
-                              primary: false,
-                              title: const Text('قاعة العرس'),
-                              backgroundColor: AppColors.surface,
-                              foregroundColor: AppColors.gold,
-                            ),
+                            child: MyAppBar(text: 'قاعة العرس', primary: false),
                           ),
 
                           const SizedBox(height: 15),

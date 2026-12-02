@@ -3,8 +3,11 @@ import 'setup.dart';
 import 'models/wedding.dart';
 import 'seating.dart';
 import 'guest_list.dart';
+
 import 'theme/colors.dart';
-import 'theme/styles.dart';
+import 'components/app_bar.dart';
+import 'components/feature.dart';
+import 'components/category.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
@@ -51,102 +54,6 @@ class _DashboardState extends State<Dashboard> {
     openPage(context, GuestList(wedding: wedding!));
   }
 
-  Widget featureCard({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return Card(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: AppColors.border),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(22),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 30, color: AppColors.gold),
-              const SizedBox(height: 8),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: 'ElMessiri',
-                  fontSize: 17,
-                  color: AppColors.ivory,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: AppColors.gold),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget categorySection({
-    required String number,
-    required String title,
-    required List<Widget> cards,
-  }) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontFamily: 'ElMessiri',
-                fontSize: 23,
-                color: AppColors.gold,
-              ),
-            ),
-            const SizedBox(width: 15),
-            const Expanded(child: Divider(color: AppColors.border)),
-            const SizedBox(width: 15),
-            Text(number, style: AppTextStyles.goldText),
-          ],
-        ),
-
-        const SizedBox(height: 12),
-
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 550
-                ? cards.length
-                : constraints.maxWidth >= 280
-                ? 2
-                : 1;
-
-            return GridView.count(
-              crossAxisCount: columns,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              childAspectRatio:
-                  ((constraints.maxWidth - (columns - 1) * 10) / columns) / 145,
-              children: cards,
-            );
-          },
-        ),
-
-        const SizedBox(height: 16),
-      ],
-    );
-  }
-
   void openPage(BuildContext context, Widget page) {
     Navigator.push(
       context,
@@ -170,11 +77,7 @@ class _DashboardState extends State<Dashboard> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('عرس بلا زعل'),
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.gold,
-      ),
+      appBar: MyAppBar(text: 'عرس بلا زعل'),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -207,25 +110,25 @@ class _DashboardState extends State<Dashboard> {
                     textDirection: TextDirection.rtl,
                     child: Column(
                       children: [
-                        categorySection(
+                        Category(
                           number: '01',
                           title: 'المعازيم',
                           cards: [
-                            featureCard(
+                            Feature(
                               title: 'هندسة المعازيم',
                               subtitle: 'Seating Planner',
                               icon: Icons.event_seat_outlined,
                               onTap: openSeating,
                             ),
 
-                            featureCard(
+                            Feature(
                               title: 'لائحة المعازيم',
                               subtitle: 'Guest Management',
                               icon: Icons.people_outline,
                               onTap: openGuestList,
                             ),
 
-                            featureCard(
+                            Feature(
                               title: 'مين وصل؟',
                               subtitle: 'Attendance',
                               icon: Icons.how_to_reg_outlined,
@@ -234,18 +137,18 @@ class _DashboardState extends State<Dashboard> {
                           ],
                         ),
 
-                        categorySection(
+                        Category(
                           number: '02',
                           title: 'التجهيزات',
                           cards: [
-                            featureCard(
+                            Feature(
                               title: 'هندسة القاعة',
                               subtitle: 'Hall Designer',
                               icon: Icons.grid_view_rounded,
                               onTap: () => comingSoon(context),
                             ),
 
-                            featureCard(
+                            Feature(
                               title: 'دعوات بلا زعل',
                               subtitle: 'Invitations',
                               icon: Icons.mail_outline,
@@ -254,18 +157,18 @@ class _DashboardState extends State<Dashboard> {
                           ],
                         ),
 
-                        categorySection(
+                        Category(
                           number: '03',
                           title: 'التخطيط',
                           cards: [
-                            featureCard(
+                            Feature(
                               title: 'حسابات العرس',
                               subtitle: 'Wedding Budget',
                               icon: Icons.account_balance_wallet_outlined,
                               onTap: () => comingSoon(context),
                             ),
 
-                            featureCard(
+                            Feature(
                               title: 'شو بعد ناقصنا؟',
                               subtitle: 'Checklist',
                               icon: Icons.checklist_rounded,

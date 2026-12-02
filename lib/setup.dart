@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'models/wedding.dart';
 import 'theme/colors.dart';
 import 'theme/styles.dart';
+import 'components/app_bar.dart';
 
 class Setup extends StatefulWidget {
   const Setup({super.key});
@@ -95,11 +96,7 @@ class _SetupState extends State<Setup> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('هندسة المعازيم'),
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.gold,
-      ),
+      appBar: MyAppBar(text: 'هندسة المعازيم'),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

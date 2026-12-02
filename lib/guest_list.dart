@@ -4,6 +4,7 @@ import 'models/wedding.dart';
 import 'seating.dart';
 import 'theme/colors.dart';
 import 'theme/styles.dart';
+import 'components/app_bar.dart';
 
 class GuestList extends StatefulWidget {
   final Wedding wedding;
@@ -126,11 +127,7 @@ class _GuestListState extends State<GuestList> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('لائحة المعازيم'),
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.gold,
-      ),
+      appBar: MyAppBar(text: 'لائحة المعازيم'),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
