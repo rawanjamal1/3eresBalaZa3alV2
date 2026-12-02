@@ -400,42 +400,32 @@ class _SeatingState extends State<Seating> {
             dismissible: true,
             onDismiss: closeGuestPopup,
           ),
-
           Center(
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0.95, end: 1.0),
-              duration: Duration.zero,
-              curve: Curves.easeOutCubic,
-              builder: (context, value, child) {
-                return Transform.scale(scale: value, child: child);
-              },
-              child: Material(
-                type: MaterialType.transparency,
-                child: Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 480),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: IconButton(
-                              onPressed: closeGuestPopup,
-                              icon: const Icon(
-                                Icons.close,
-                                color: AppColors.gold,
-                                size: 28,
-                              ),
-                              tooltip: 'إغلاق',
+            child: Material(
+              type: MaterialType.transparency,
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: IconButton(
+                            onPressed: closeGuestPopup,
+                            icon: const Icon(
+                              Icons.close,
+                              color: AppColors.gold,
+                              size: 28,
                             ),
+                            tooltip: 'إغلاق',
                           ),
-
-                          guestPanel(),
-                        ],
-                      ),
+                        ),
+                        guestPanel(),
+                      ],
                     ),
                   ),
                 ),
