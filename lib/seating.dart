@@ -11,6 +11,7 @@ import 'components/counter_card.dart';
 import 'components/button.dart';
 import 'components/guest_card.dart';
 import 'components/header.dart';
+import 'components/edit_dialog.dart';
 
 class Seating extends StatefulWidget {
   final Wedding wedding;
@@ -142,98 +143,21 @@ class _SeatingState extends State<Seating> {
   }
 
   Future<void> editGuest(Guest guest) async {
-    final firstController = TextEditingController(text: guest.firstName);
-
-    final lastController = TextEditingController(text: guest.lastName);
-
-    final editGroupController = TextEditingController(text: guest.group);
-
-    final formKey = GlobalKey<FormState>();
-
-    final route = DialogRoute<bool>(
+    final result = await showDialog<EditData>(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: AppColors.surface,
-          title: const Text(
-            'بدنا نعدّل شي؟',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.goldText,
-          ),
-          content: Directionality(
-            textDirection: TextDirection.rtl,
-            child: Form(
-              key: formKey,
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CustomInput(
-                      label: 'الاسم الأول',
-                      controller: firstController,
-                      requiredField: true,
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    CustomInput(
-                      label: 'الشهرة',
-                      controller: lastController,
-                      requiredField: true,
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    CustomInput(
-                      label: 'المجموعة (اختياري)',
-                      controller: editGroupController,
-                      textInputAction: TextInputAction.done,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, false);
-              },
-              child: const Text('إلغاء', style: AppTextStyles.goldText),
-            ),
-
-            CustomButton(
-              label: 'احفظ التعديل',
-              onPressed: () {
-                if (formKey.currentState!.validate()) {
-                  Navigator.pop(dialogContext, true);
-                }
-              },
-            ),
-          ],
-        );
+      builder: (context) {
+        return EditDialog(guest: guest);
       },
     );
 
-    final confirmed = await Navigator.of(
-      context,
-      rootNavigator: true,
-    ).push(route);
+    if (!mounted || result == null) return;
 
-    await route.completed;
-
-    final newFirstName = firstController.text.trim();
-    final newLastName = lastController.text.trim();
-
-    final newGroup = editGroupController.text.trim();
-
-    firstController.dispose();
-    lastController.dispose();
-    editGroupController.dispose();
-
-    if (!mounted || confirmed != true) return;
-
-    final error = wedding.editGuest(guest, newFirstName, newLastName, newGroup);
+    final error = wedding.editGuest(
+      guest,
+      result.firstName,
+      result.lastName,
+      result.group,
+    );
 
     if (error != null) {
       showMessage(error);
