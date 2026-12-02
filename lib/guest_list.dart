@@ -8,6 +8,7 @@ import 'components/app_bar.dart';
 import 'components/input.dart';
 import 'components/counter_card.dart';
 import 'components/guest_card.dart';
+import 'components/route.dart';
 
 class GuestList extends StatefulWidget {
   final Wedding wedding;
@@ -62,16 +63,12 @@ class _GuestListState extends State<GuestList> {
 
     await Navigator.push(
       context,
-      PageRouteBuilder<void>(
-        transitionDuration: Duration.zero,
-        reverseTransitionDuration: Duration.zero,
-        pageBuilder: (context, animation, secondaryAnimation) {
-          return Seating(
-            wedding: widget.wedding,
-            initialTable: guest.tableNumber!,
-            openInitialPopup: true,
-          );
-        },
+      InstantRoute<void>(
+        Seating(
+          wedding: widget.wedding,
+          initialTable: guest.tableNumber!,
+          openInitialPopup: true,
+        ),
       ),
     );
 

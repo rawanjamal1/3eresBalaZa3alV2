@@ -9,6 +9,7 @@ import 'components/app_bar.dart';
 import 'components/feature.dart';
 import 'components/category.dart';
 import 'theme/styles.dart';
+import 'components/route.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
@@ -24,13 +25,7 @@ class _DashboardState extends State<Dashboard> {
     if (wedding == null) {
       final result = await Navigator.push<Wedding>(
         context,
-        PageRouteBuilder<Wedding>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (context, animation, secondaryAnimation) {
-            return const Setup();
-          },
-        ),
+        InstantRoute<Wedding>(const Setup()),
       );
 
       if (!mounted || result == null) return;
@@ -56,16 +51,7 @@ class _DashboardState extends State<Dashboard> {
   }
 
   void openPage(BuildContext context, Widget page) {
-    Navigator.push(
-      context,
-      PageRouteBuilder<void>(
-        transitionDuration: Duration.zero,
-        reverseTransitionDuration: Duration.zero,
-        pageBuilder: (context, animation, secondaryAnimation) {
-          return page;
-        },
-      ),
-    );
+    Navigator.push(context, InstantRoute<void>(page));
   }
 
   void comingSoon(BuildContext context) {

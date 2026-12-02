@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'components/rings.dart';
 import 'dashboard.dart';
 import 'theme/colors.dart';
+import 'components/route.dart';
 
 class Welcome extends StatefulWidget {
   const Welcome({super.key});
@@ -88,13 +89,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                   opening = true;
                   await Navigator.push(
                     context,
-                    PageRouteBuilder<void>(
-                      transitionDuration: Duration.zero,
-                      reverseTransitionDuration: Duration.zero,
-                      pageBuilder: (context, animation, secondaryAnimation) {
-                        return const Dashboard();
-                      },
-                    ),
+                    InstantRoute<void>(const Dashboard()),
                   );
 
                   opening = false;
