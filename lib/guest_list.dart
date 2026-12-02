@@ -7,6 +7,7 @@ import 'theme/styles.dart';
 import 'components/app_bar.dart';
 import 'components/input.dart';
 import 'components/counter_card.dart';
+import 'components/guest_card.dart';
 
 class GuestList extends StatefulWidget {
   final Wedding wedding;
@@ -94,24 +95,9 @@ class _GuestListState extends State<GuestList> {
   }
 
   Widget guestCard(Guest guest) {
-    return Card(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      child: ListTile(
-        leading: const Icon(Icons.person_outline, color: AppColors.turquoise),
-        title: Text(guest.name, style: AppTextStyles.body),
-        subtitle: Text(
-          guest.group.isEmpty
-              ? 'طاولة رقم ${guest.tableNumber}'
-              : 'طاولة رقم ${guest.tableNumber} • ${guest.group}',
-          style: AppTextStyles.goldText,
-        ),
-        trailing: IconButton(
-          onPressed: () => openGuestTable(guest),
-          tooltip: 'دلّني عالمطرح',
-          icon: const Icon(Icons.event_seat_outlined, color: AppColors.gold),
-        ),
-      ),
+    return GuestCard.directory(
+      guest: guest,
+      onOpenTable: () => openGuestTable(guest),
     );
   }
 
