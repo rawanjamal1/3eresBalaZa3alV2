@@ -3,11 +3,12 @@ import 'setup.dart';
 import 'models/wedding.dart';
 import 'seating.dart';
 import 'guest_list.dart';
-
+import 'components/header.dart';
 import 'theme/colors.dart';
 import 'components/app_bar.dart';
 import 'components/feature.dart';
 import 'components/category.dart';
+import 'theme/styles.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
@@ -86,24 +87,13 @@ class _DashboardState extends State<Dashboard> {
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  const Text(
-                    'العرس عَ ذوقك!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Rakkas',
-                      fontSize: 44,
-                      color: AppColors.ivory,
-                    ),
+                  const Header(
+                    title: 'العرس عَ ذوقك!',
+                    subtitle: 'كل التفاصيل بإيدك... والزعل ممنوع',
+                    titleStyle: AppTextStyles.dashboardTitle,
+                    subtitleStyle: AppTextStyles.dashboardSubtitle,
                   ),
-                  const Text(
-                    'كل التفاصيل بإيدك... والزعل ممنوع',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'ElMessiri',
-                      fontSize: 20,
-                      color: AppColors.gold,
-                    ),
-                  ),
+
                   const SizedBox(height: 25),
 
                   Directionality(

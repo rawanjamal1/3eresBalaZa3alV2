@@ -10,6 +10,7 @@ import 'theme/styles.dart';
 import 'components/counter_card.dart';
 import 'components/button.dart';
 import 'components/guest_card.dart';
+import 'components/header.dart';
 
 class Seating extends StatefulWidget {
   final Wedding wedding;
@@ -729,16 +730,9 @@ class _SeatingState extends State<Seating> {
                           ),
 
                           const SizedBox(height: 15),
-                          const Text(
-                            'كل واحد إلو مطرح!',
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.heading,
-                          ),
-
-                          const Text(
-                            'اختار طاولة وبلّش وزّع المعازيم',
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.goldText,
+                          const Header(
+                            title: 'كل واحد إلو مطرح!',
+                            subtitle: 'اختار طاولة وبلّش وزّع المعازيم',
                           ),
 
                           const SizedBox(height: 20),

@@ -4,6 +4,7 @@ import 'models/wedding.dart';
 import 'theme/colors.dart';
 import 'theme/styles.dart';
 import 'components/app_bar.dart';
+import 'components/header.dart';
 
 class Setup extends StatefulWidget {
   const Setup({super.key});
@@ -115,25 +116,11 @@ class _SetupState extends State<Setup> {
 
                     const SizedBox(height: 20),
 
-                    const Text(
-                      'خلّينا نحسبها صح!',
-                      style: TextStyle(
-                        fontFamily: 'ElMessiri',
-                        fontWeight: FontWeight.w500,
-                        fontSize: 38,
-                        color: AppColors.ivory,
-                      ),
-                    ),
-
-                    const Text(
-                      'أول خطوة لعرس بلا مشاكل.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'ElMessiri',
-                        fontWeight: FontWeight.w500,
-                        fontSize: 22,
-                        color: AppColors.gold,
-                      ),
+                    const Header(
+                      title: 'خلّينا نحسبها صح!',
+                      subtitle: 'أول خطوة لعرس بلا مشاكل.',
+                      titleStyle: AppTextStyles.setupTitle,
+                      subtitleStyle: AppTextStyles.setupSubtitle,
                     ),
 
                     const SizedBox(height: 30),

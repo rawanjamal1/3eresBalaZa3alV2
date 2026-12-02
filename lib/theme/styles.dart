@@ -15,6 +15,31 @@ class AppTextStyles {
     fontSize: 25,
     color: AppColors.gold,
   );
+  static const dashboardTitle = TextStyle(
+    fontFamily: 'Rakkas',
+    fontSize: 44,
+    color: AppColors.ivory,
+  );
+
+  static const dashboardSubtitle = TextStyle(
+    fontFamily: 'ElMessiri',
+    fontSize: 20,
+    color: AppColors.gold,
+  );
+
+  static const setupTitle = TextStyle(
+    fontFamily: 'ElMessiri',
+    fontWeight: FontWeight.w500,
+    fontSize: 38,
+    color: AppColors.ivory,
+  );
+
+  static const setupSubtitle = TextStyle(
+    fontFamily: 'ElMessiri',
+    fontWeight: FontWeight.w500,
+    fontSize: 22,
+    color: AppColors.gold,
+  );
 
   static const body = TextStyle(color: AppColors.ivory);
 
