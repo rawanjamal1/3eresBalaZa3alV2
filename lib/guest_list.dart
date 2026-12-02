@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'models/guest.dart';
 import 'models/wedding.dart';
 import 'seating.dart';
+import 'theme/colors.dart';
+import 'theme/styles.dart';
 
 class GuestList extends StatefulWidget {
   final Wedding wedding;
@@ -33,8 +35,11 @@ class _GuestListState extends State<GuestList> {
   }
 
   List<Guest> get filteredGuests {
+    final query = search.trim().toLowerCase();
+
     return allGuests.where((guest) {
-      return guest.name.toLowerCase().contains(search.trim().toLowerCase());
+      return guest.name.toLowerCase().contains(query) ||
+          guest.group.toLowerCase().contains(query);
     }).toList();
   }
 
@@ -76,7 +81,7 @@ class _GuestListState extends State<GuestList> {
       child: Container(
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          color: const Color(0xFF123B45),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(15),
         ),
         child: Column(
@@ -85,7 +90,7 @@ class _GuestListState extends State<GuestList> {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFF6F0E7), fontSize: 13),
+              style: const TextStyle(color: AppColors.ivory, fontSize: 13),
             ),
           ],
         ),
@@ -95,22 +100,21 @@ class _GuestListState extends State<GuestList> {
 
   Widget guestCard(Guest guest) {
     return Card(
-      color: const Color(0xFF123B45),
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       child: ListTile(
-        leading: const Icon(Icons.person_outline, color: Color(0xFF27B7B2)),
-        title: Text(
-          guest.name,
-          style: const TextStyle(color: Color(0xFFF6F0E7)),
-        ),
+        leading: const Icon(Icons.person_outline, color: AppColors.turquoise),
+        title: Text(guest.name, style: AppTextStyles.body),
         subtitle: Text(
-          'طاولة رقم ${guest.tableNumber}',
-          style: const TextStyle(color: Color(0xFFD8B982)),
+          guest.group.isEmpty
+              ? 'طاولة رقم ${guest.tableNumber}'
+              : 'طاولة رقم ${guest.tableNumber} • ${guest.group}',
+          style: AppTextStyles.goldText,
         ),
         trailing: IconButton(
           onPressed: () => openGuestTable(guest),
           tooltip: 'دلّني عالمطرح',
-          icon: const Icon(Icons.event_seat_outlined, color: Color(0xFFD8B982)),
+          icon: const Icon(Icons.event_seat_outlined, color: AppColors.gold),
         ),
       ),
     );
@@ -121,11 +125,11 @@ class _GuestListState extends State<GuestList> {
     final results = filteredGuests;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D202B),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('لائحة المعازيم'),
-        backgroundColor: const Color(0xFF123B45),
-        foregroundColor: const Color(0xFFD8B982),
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.gold,
       ),
       body: SafeArea(
         child: Center(
@@ -143,7 +147,7 @@ class _GuestListState extends State<GuestList> {
                       style: TextStyle(
                         fontFamily: 'ElMessiri',
                         fontSize: 30,
-                        color: Color(0xFFF6F0E7),
+                        color: AppColors.ivory,
                       ),
                     ),
 
@@ -154,13 +158,13 @@ class _GuestListState extends State<GuestList> {
                         counter(
                           'المعازيم الموزّعين',
                           allGuests.length,
-                          const Color(0xFFD8B982),
+                          AppColors.gold,
                         ),
                         const SizedBox(width: 12),
                         counter(
                           'نتائج البحث',
                           results.length,
-                          const Color(0xFF27B7B2),
+                          AppColors.turquoise,
                         ),
                       ],
                     ),
@@ -169,41 +173,41 @@ class _GuestListState extends State<GuestList> {
 
                     TextField(
                       controller: searchController,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (value) {
+                        FocusScope.of(context).unfocus();
+                      },
                       onChanged: (value) {
                         setState(() {
                           search = value;
                         });
                       },
-                      style: const TextStyle(color: Color(0xFFF6F0E7)),
+                      style: AppTextStyles.body,
                       decoration: InputDecoration(
                         hintText: 'فتّش عن اسم معزوم...',
-                        hintStyle: const TextStyle(color: Color(0xFFBFC7D1)),
+                        hintStyle: const TextStyle(color: AppColors.silver),
                         prefixIcon: const Icon(
                           Icons.search,
-                          color: Color(0xFFD8B982),
+                          color: AppColors.gold,
                         ),
                         suffixIcon: search.isNotEmpty
                             ? IconButton(
                                 onPressed: clearSearch,
                                 icon: const Icon(
                                   Icons.close,
-                                  color: Color(0xFFD8B982),
+                                  color: AppColors.gold,
                                 ),
                               )
                             : null,
                         filled: true,
-                        fillColor: const Color(0xFF123B45),
+                        fillColor: AppColors.surface,
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(15),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF526B74),
-                          ),
+                          borderSide: const BorderSide(color: AppColors.border),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(15),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFD8B982),
-                          ),
+                          borderSide: const BorderSide(color: AppColors.gold),
                         ),
                       ),
                     ),
@@ -217,9 +221,7 @@ class _GuestListState extends State<GuestList> {
                                 allGuests.isEmpty
                                     ? 'بعد ما وزّعنا معازيم!'
                                     : 'ما لقينا هالمعزوم!',
-                                style: const TextStyle(
-                                  color: Color(0xFFD8B982),
-                                ),
+                                style: AppTextStyles.goldText,
                               ),
                             )
                           : ListView.builder(

@@ -35,4 +35,44 @@ class Wedding {
     undoAction?.call();
     undoAction = null;
   }
+
+  WeddingTable? findBestTable(String group) {
+    final normalizedGroup = group.trim().toLowerCase();
+
+    final availableTables = tables.where((table) {
+      return !table.isFull && !table.isVip;
+    }).toList();
+
+    if (availableTables.isEmpty) {
+      return null;
+    }
+
+    if (normalizedGroup.isNotEmpty) {
+      WeddingTable? bestTable;
+      int bestScore = 0;
+
+      for (final table in availableTables) {
+        final score = table.guests.where((guest) {
+          return guest.group.trim().toLowerCase() == normalizedGroup;
+        }).length;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestTable = table;
+        }
+      }
+
+      if (bestTable != null) {
+        return bestTable;
+      }
+
+      for (final table in availableTables) {
+        if (table.guests.isEmpty) {
+          return table;
+        }
+      }
+    }
+
+    return availableTables.first;
+  }
 }

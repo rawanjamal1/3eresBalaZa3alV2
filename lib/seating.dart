@@ -3,6 +3,12 @@ import 'components/table_card.dart';
 import 'components/pdf_export.dart';
 import 'models/guest.dart';
 import 'models/wedding.dart';
+import 'components/input.dart';
+import 'theme/colors.dart';
+import 'theme/styles.dart';
+import 'components/counter_card.dart';
+import 'components/button.dart';
+import 'components/guest_card.dart';
 
 class Seating extends StatefulWidget {
   final Wedding wedding;
@@ -18,7 +24,6 @@ class Seating extends StatefulWidget {
 
   int get guests => wedding.totalGuests;
   int get seats => wedding.seatsPerTable;
-  int get tables => wedding.tableCount;
 
   @override
   State<Seating> createState() => _SeatingState();
@@ -27,6 +32,11 @@ class Seating extends StatefulWidget {
 class _SeatingState extends State<Seating> {
   int selectedTable = 1;
   final guestController = TextEditingController();
+  final lastNameController = TextEditingController();
+  final lastNameFocusNode = FocusNode();
+  final groupController = TextEditingController();
+  final groupFocusNode = FocusNode();
+  final bookingFocusNode = FocusNode();
   final guestFocusNode = FocusNode();
   bool guestPopupOpen = false;
 
@@ -44,6 +54,11 @@ class _SeatingState extends State<Seating> {
   @override
   void dispose() {
     guestController.dispose();
+    lastNameController.dispose();
+    lastNameFocusNode.dispose();
+    groupController.dispose();
+    groupFocusNode.dispose();
+    bookingFocusNode.dispose();
     guestFocusNode.dispose();
     super.dispose();
   }
@@ -62,14 +77,30 @@ class _SeatingState extends State<Seating> {
     });
   }
 
-  void addGuest() {
-    guestFocusNode.requestFocus();
+  void addGuest({bool smart = false}) {
+    final firstName = guestController.text.trim();
+    final lastName = lastNameController.text.trim();
+    final name = '$firstName $lastName';
+    final group = groupController.text.trim();
 
-    final name = guestController.text.trim();
-    final currentTable = wedding.tables[selectedTable - 1];
+    final currentTable = smart
+        ? wedding.findBestTable(group)
+        : wedding.tables[selectedTable - 1];
 
-    if (name.isEmpty) {
-      showMessage('اكتب اسم المعزوم أول شي!');
+    if (currentTable == null) {
+      showMessage('ما في مطرح متاح بطاولة عادية!');
+      return;
+    }
+
+    if (firstName.isEmpty) {
+      showMessage('ضروري تكتب اسم المعزوم!');
+      guestFocusNode.requestFocus();
+      return;
+    }
+
+    if (lastName.isEmpty) {
+      showMessage('ضروري تكتب شهرة المعزوم!');
+      lastNameFocusNode.requestFocus();
       return;
     }
 
@@ -98,16 +129,18 @@ class _SeatingState extends State<Seating> {
       final guest = Guest(
         id: wedding.nextGuestId++,
         name: name,
+        group: group,
         tableNumber: currentTable.number,
       );
 
       currentTable.guests.add(guest);
+      selectedTable = currentTable.number;
       wedding.undoAction = () {
         currentTable.guests.remove(guest);
         guest.tableNumber = null;
       };
 
-      if (currentTable.isFull && wedding.remaining > 0) {
+      if (!smart && currentTable.isFull && wedding.remaining > 0) {
         final currentIndex = selectedTable - 1;
 
         for (int i = 1; i < wedding.tables.length; i++) {
@@ -122,6 +155,7 @@ class _SeatingState extends State<Seating> {
     });
 
     guestController.clear();
+    lastNameController.clear();
     focusGuestInput();
   }
 
@@ -141,21 +175,143 @@ class _SeatingState extends State<Seating> {
     );
   }
 
+  Future<void> editGuest(Guest guest) async {
+    final oldName = guest.name;
+    final oldGroup = guest.group;
+
+    final parts = guest.name.trim().split(RegExp(r'\s+'));
+
+    final firstController = TextEditingController(text: parts.first);
+
+    final lastController = TextEditingController(text: parts.skip(1).join(' '));
+
+    final editGroupController = TextEditingController(text: guest.group);
+
+    final formKey = GlobalKey<FormState>();
+
+    final route = DialogRoute<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: AppColors.surface,
+          title: const Text(
+            'بدنا نعدّل شي؟',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.goldText,
+          ),
+          content: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Form(
+              key: formKey,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CustomInput(
+                      label: 'الاسم الأول',
+                      controller: firstController,
+                      requiredField: true,
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    CustomInput(
+                      label: 'الشهرة',
+                      controller: lastController,
+                      requiredField: true,
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    CustomInput(
+                      label: 'المجموعة (اختياري)',
+                      controller: editGroupController,
+                      textInputAction: TextInputAction.done,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('إلغاء', style: AppTextStyles.goldText),
+            ),
+
+            CustomButton(
+              label: 'احفظ التعديل',
+              onPressed: () {
+                if (formKey.currentState!.validate()) {
+                  Navigator.pop(dialogContext, true);
+                }
+              },
+            ),
+          ],
+        );
+      },
+    );
+
+    final confirmed = await Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push(route);
+
+    await route.completed;
+
+    final newName =
+        '${firstController.text.trim()} '
+        '${lastController.text.trim()}';
+
+    final newGroup = editGroupController.text.trim();
+
+    firstController.dispose();
+    lastController.dispose();
+    editGroupController.dispose();
+
+    if (!mounted || confirmed != true) return;
+
+    for (final table in wedding.tables) {
+      for (final otherGuest in table.guests) {
+        if (otherGuest.id != guest.id &&
+            otherGuest.name.toLowerCase() == newName.toLowerCase()) {
+          showMessage('هالاسم موجود من قبل!');
+          return;
+        }
+      }
+    }
+
+    setState(() {
+      guest.name = newName;
+      guest.group = newGroup;
+
+      wedding.undoAction = () {
+        guest.name = oldName;
+        guest.group = oldGroup;
+      };
+    });
+
+    showMessage('عدّلنا المعلومات بلا زعل!');
+  }
+
   Future<void> removeGuest(int index) async {
-    final currentGuests = wedding.tables[selectedTable - 1].guests;
+    final currentTable = wedding.tables[selectedTable - 1];
+    final currentGuests = currentTable.guests;
     final name = currentGuests[index].name;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF123B45),
+          backgroundColor: AppColors.surface,
           title: const Text(
             'متأكّد بدك تشيل المعزوم؟',
             textDirection: TextDirection.rtl,
-            style: TextStyle(color: Color(0xFFD8B982)),
+            style: AppTextStyles.goldText,
           ),
-          content: Text(name, style: const TextStyle(color: Color(0xFFF6F0E7))),
+          content: Text(name, style: AppTextStyles.body),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -165,7 +321,7 @@ class _SeatingState extends State<Seating> {
               onPressed: () => Navigator.pop(context, true),
               child: const Text(
                 'إلغاء حجز الكرسي',
-                style: TextStyle(color: Colors.redAccent),
+                style: TextStyle(color: AppColors.danger),
               ),
             ),
           ],
@@ -211,11 +367,11 @@ class _SeatingState extends State<Seating> {
       context: context,
       builder: (context) {
         return SimpleDialog(
-          backgroundColor: const Color(0xFF123B45),
+          backgroundColor: AppColors.surface,
           title: const Text(
             'بدنا نغيّرله مطرح؟',
             textDirection: TextDirection.rtl,
-            style: TextStyle(color: Color(0xFFD8B982)),
+            style: AppTextStyles.goldText,
           ),
           children: [
             for (final table in availableTables)
@@ -227,7 +383,7 @@ class _SeatingState extends State<Seating> {
                   'طاولة ${table + 1} — '
                   '${wedding.tables[table].occupied}/${wedding.tables[table].capacity}',
                   textDirection: TextDirection.rtl,
-                  style: const TextStyle(color: Color(0xFFF6F0E7)),
+                  style: AppTextStyles.body,
                 ),
               ),
           ],
@@ -253,7 +409,7 @@ class _SeatingState extends State<Seating> {
   }
 
   void closeGuestPopup() {
-    guestFocusNode.unfocus();
+    FocusScope.of(context).unfocus();
 
     setState(() {
       guestPopupOpen = false;
@@ -261,7 +417,8 @@ class _SeatingState extends State<Seating> {
   }
 
   Widget guestPanel() {
-    final currentGuests = wedding.tables[selectedTable - 1].guests;
+    final currentTable = wedding.tables[selectedTable - 1];
+    final currentGuests = currentTable.guests;
 
     return Center(
       child: Container(
@@ -269,115 +426,108 @@ class _SeatingState extends State<Seating> {
         margin: const EdgeInsets.only(top: 20),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF123B45),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0xFFD8B982)),
+          border: Border.all(color: AppColors.gold),
         ),
         child: Column(
           children: [
+            SwitchListTile(
+              title: const Text('طاولة VIP', style: AppTextStyles.goldText),
+              secondary: const Icon(
+                Icons.workspace_premium_outlined,
+                color: AppColors.gold,
+              ),
+              activeColor: AppColors.gold,
+              value: currentTable.isVip,
+              onChanged: (value) {
+                setState(() {
+                  currentTable.isVip = value;
+                });
+              },
+            ),
             Text(
               'معازيم الطاولة $selectedTable',
-              style: const TextStyle(
-                fontFamily: 'ElMessiri',
-                fontWeight: FontWeight.w500,
-                fontSize: 25,
-                color: Color(0xFFD8B982),
-              ),
+              style: AppTextStyles.sectionTitle,
             ),
-
             const SizedBox(height: 15),
 
-            TextField(
+            CustomInput(
+              label: 'الاسم الأول (إجباري)',
               controller: guestController,
               focusNode: guestFocusNode,
-
-              style: const TextStyle(color: Color(0xFFF6F0E7)),
-              decoration: InputDecoration(
-                labelText: 'اسم المعزوم الكامل',
-                labelStyle: const TextStyle(color: Color(0xFFD8B982)),
-                prefixIcon: const Icon(
-                  Icons.person_outline,
-                  color: Color(0xFFD8B982),
-                ),
-                filled: true,
-                fillColor: const Color(0xFF0D202B),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
-                  borderSide: const BorderSide(
-                    color: Color(0xFFD8B982),
-                    width: 1.5,
-                  ),
-                ),
-              ),
+              requiredField: true,
+              icon: Icons.person_outline,
               onSubmitted: (value) {
-                addGuest();
+                lastNameFocusNode.requestFocus();
+              },
+            ),
+
+            const SizedBox(height: 12),
+
+            CustomInput(
+              label: 'الشهرة (إجباري)',
+              controller: lastNameController,
+              focusNode: lastNameFocusNode,
+              requiredField: true,
+              icon: Icons.person_outline,
+              onSubmitted: (value) {
+                groupFocusNode.requestFocus();
+              },
+            ),
+
+            const SizedBox(height: 12),
+
+            CustomInput(
+              label: 'العيلة أو المجموعة (اختياري)',
+              controller: groupController,
+              focusNode: groupFocusNode,
+              icon: Icons.groups_outlined,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (value) {
+                bookingFocusNode.requestFocus();
               },
             ),
 
             const SizedBox(height: 15),
 
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: addGuest,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFD8B982),
-                  foregroundColor: const Color(0xFF0D202B),
-                  padding: const EdgeInsets.all(16),
-                ),
-                child: const Text(
-                  'احجزله كرسي',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
+            CustomButton(
+              label: 'احجزله كرسي',
+              onPressed: addGuest,
+              focusNode: bookingFocusNode,
+              fullWidth: true,
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 15),
 
+            CustomButton(
+              label: 'اختارله مطرح بذكاء',
+              icon: Icons.auto_awesome,
+              outlined: true,
+              fullWidth: true,
+              padding: const EdgeInsets.all(15),
+              onPressed: () {
+                addGuest(smart: true);
+              },
+            ),
             if (currentGuests.isEmpty)
               const Text(
                 'بعد ما حدا قعد عهالطاولة.',
-                style: TextStyle(color: Color(0xFFC8D2D6)),
+                style: AppTextStyles.mutedText,
               ),
 
             for (int i = 0; i < currentGuests.length; i++)
-              Card(
-                color: const Color(0xFF0D202B),
-                child: ListTile(
-                  leading: const Icon(Icons.person, color: Color(0xFF27B7B2)),
-                  title: Text(
-                    currentGuests[i].name,
-                    style: const TextStyle(color: Color(0xFFF6F0E7)),
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        onPressed: () {
-                          moveGuest(i);
-                        },
-                        icon: const Icon(
-                          Icons.swap_horiz,
-                          color: Color(0xFFD8B982),
-                        ),
-                        tooltip: 'نقل المعزوم',
-                      ),
-                      IconButton(
-                        onPressed: () {
-                          removeGuest(i);
-                        },
-                        icon: const Icon(
-                          Icons.delete_outline,
-                          color: Colors.redAccent,
-                        ),
-                        tooltip: 'حذف المعزوم',
-                      ),
-                    ],
-                  ), // Row
-                ), // ListTile
+              GuestCard(
+                guest: currentGuests[i],
+                onEdit: () {
+                  editGuest(currentGuests[i]);
+                },
+                onMove: () {
+                  moveGuest(i);
+                },
+                onDelete: () {
+                  removeGuest(i);
+                },
               ), // Card
           ],
         ),
@@ -398,7 +548,7 @@ class _SeatingState extends State<Seating> {
           Center(
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(begin: 0.95, end: 1.0),
-              duration: const Duration(milliseconds: 180),
+              duration: Duration.zero,
               curve: Curves.easeOutCubic,
               builder: (context, value, child) {
                 return Transform.scale(scale: value, child: child);
@@ -420,7 +570,7 @@ class _SeatingState extends State<Seating> {
                               onPressed: closeGuestPopup,
                               icon: const Icon(
                                 Icons.close,
-                                color: Color(0xFFD8B982),
+                                color: AppColors.gold,
                                 size: 28,
                               ),
                               tooltip: 'إغلاق',
@@ -447,7 +597,7 @@ class _SeatingState extends State<Seating> {
         width: 450,
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: const Color(0xFF123B45),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Column(
@@ -455,37 +605,24 @@ class _SeatingState extends State<Seating> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'قديش خلّصنا؟',
-                  style: TextStyle(color: Color(0xFFF6F0E7)),
-                ),
+                const Text('قديش خلّصنا؟', style: AppTextStyles.body),
                 Text(
                   '${(progress * 100).round()}%',
-                  style: const TextStyle(
-                    color: Color(0xFFD8B982),
-                    fontSize: 22,
-                  ),
+                  style: const TextStyle(color: AppColors.gold, fontSize: 22),
                 ),
               ],
             ),
 
             const SizedBox(height: 15),
 
-            TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0, end: progress),
-              duration: const Duration(milliseconds: 500),
-              curve: Curves.easeOutCubic,
-              builder: (context, value, child) {
-                return ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: LinearProgressIndicator(
-                    value: value,
-                    minHeight: 12,
-                    backgroundColor: const Color(0xFF0D202B),
-                    color: const Color(0xFF27B7B2),
-                  ),
-                );
-              },
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 12,
+                backgroundColor: AppColors.background,
+                color: AppColors.turquoise,
+              ),
             ),
 
             const SizedBox(height: 15),
@@ -497,35 +634,10 @@ class _SeatingState extends State<Seating> {
                   ? 'يلا نبلّش قبل ما يزعلوا!'
                   : 'شوي شوي ومنخلّص بلا زعل! 😂',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFD8B982), fontSize: 13),
+              style: const TextStyle(color: AppColors.gold, fontSize: 13),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget counter(
-    String label,
-    int value, {
-    Color numberColor = const Color(0xFFD8B982),
-  }) {
-    return Container(
-      width: 100,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFF123B45),
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: Column(
-        children: [
-          Text('$value', style: TextStyle(color: numberColor, fontSize: 25)),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFFC8D2D6), fontSize: 12),
-          ),
-        ],
       ),
     );
   }
@@ -565,10 +677,12 @@ class _SeatingState extends State<Seating> {
                           number: index + 1,
                           seats: widget.seats,
                           occupied: wedding.tables[index].occupied,
+                          isVip: wedding.tables[index].isVip,
                           selected: selectedTable == index + 1,
                           onTap: () {
                             if (selectedTable != index + 1) {
                               guestController.clear();
+                              lastNameController.clear();
                             }
 
                             setState(() {
@@ -593,7 +707,7 @@ class _SeatingState extends State<Seating> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D202B),
+      backgroundColor: AppColors.background,
 
       body: SafeArea(
         child: Stack(
@@ -613,8 +727,8 @@ class _SeatingState extends State<Seating> {
                             child: AppBar(
                               primary: false,
                               title: const Text('قاعة العرس'),
-                              backgroundColor: const Color(0xFF123B45),
-                              foregroundColor: const Color(0xFFD8B982),
+                              backgroundColor: AppColors.surface,
+                              foregroundColor: AppColors.gold,
                             ),
                           ),
 
@@ -622,18 +736,13 @@ class _SeatingState extends State<Seating> {
                           const Text(
                             'كل واحد إلو مطرح!',
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'ElMessiri',
-                              fontWeight: FontWeight.w500,
-                              fontSize: 32,
-                              color: Color(0xFFF6F0E7),
-                            ),
+                            style: AppTextStyles.heading,
                           ),
 
                           const Text(
                             'اختار طاولة وبلّش وزّع المعازيم',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Color(0xFFD8B982)),
+                            style: AppTextStyles.goldText,
                           ),
 
                           const SizedBox(height: 20),
@@ -643,18 +752,21 @@ class _SeatingState extends State<Seating> {
                             spacing: 10,
                             runSpacing: 10,
                             children: [
-                              counter('كل المعازيم', widget.guests),
-
-                              counter(
-                                'صار عندن مطرح',
-                                totalSeated,
-                                numberColor: const Color(0xFF27B7B2),
+                              CounterCard(
+                                label: 'كل المعازيم',
+                                value: widget.guests,
                               ),
 
-                              counter(
-                                'بعدن ناطرين',
-                                remaining,
-                                numberColor: const Color(0xFFF6F0E7),
+                              CounterCard(
+                                label: 'صار عندن مطرح',
+                                value: totalSeated,
+                                numberColor: AppColors.turquoise,
+                              ),
+
+                              CounterCard(
+                                label: 'بعدن ناطرين',
+                                value: remaining,
+                                numberColor: AppColors.ivory,
                               ),
                             ],
                           ),
@@ -663,7 +775,7 @@ class _SeatingState extends State<Seating> {
                           Text(
                             '${wedding.tableCount} طاولات • ${widget.seats} كراسي بكل طاولة',
                             style: const TextStyle(
-                              color: Color(0xFFD8B982),
+                              color: AppColors.gold,
                               fontSize: 14,
                             ),
                           ),
@@ -678,8 +790,8 @@ class _SeatingState extends State<Seating> {
                             icon: const Icon(Icons.undo),
                             label: const Text('تراجع عن آخر تعديل'),
                             style: TextButton.styleFrom(
-                              foregroundColor: const Color(0xFFD8B982),
-                              disabledForegroundColor: const Color(0xFF526B74),
+                              foregroundColor: AppColors.gold,
+                              disabledForegroundColor: AppColors.border,
                             ),
                           ),
                           const SizedBox(height: 15),
@@ -709,11 +821,11 @@ class _SeatingState extends State<Seating> {
                             icon: const Icon(Icons.picture_as_pdf_outlined),
                             label: const Text(
                               'Export PDF',
-                              style: TextStyle(fontWeight: FontWeight.w600),
+                              style: AppTextStyles.button,
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFD8B982),
-                              foregroundColor: const Color(0xFF0D202B),
+                              backgroundColor: AppColors.gold,
+                              foregroundColor: AppColors.background,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 25,
                                 vertical: 16,

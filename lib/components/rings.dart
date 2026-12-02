@@ -1,13 +1,11 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../theme/colors.dart';
 
 class Rings extends StatelessWidget {
   final Animation<double> animation;
 
-  const Rings({
-    super.key,
-    required this.animation,
-  });
+  const Rings({super.key, required this.animation});
 
   @override
   Widget build(BuildContext context) {
@@ -20,10 +18,7 @@ class Rings extends StatelessWidget {
           curve: Curves.easeOutCubic,
         ).transform(animation.value);
 
-        double sparkle = const Interval(
-          0.74,
-          0.89,
-        ).transform(animation.value);
+        double sparkle = const Interval(0.74, 0.89).transform(animation.value);
 
         return Opacity(
           opacity: (progress * 4).clamp(0.0, 1.0).toDouble(),
@@ -57,26 +52,22 @@ class RingsPainter extends CustomPainter {
       ..strokeWidth = 7
       ..shader = const SweepGradient(
         colors: [
-          Color(0xFF738A96),
-          Color(0xFFF6F0E7),
-          Color(0xFF738A96),
+          AppColors.silverShadow,
+          AppColors.ivory,
+          AppColors.silverShadow,
         ],
-      ).createShader(
-        Rect.fromCircle(center: silver, radius: 40),
-      );
+      ).createShader(Rect.fromCircle(center: silver, radius: 40));
 
     final goldPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 7
       ..shader = const SweepGradient(
         colors: [
-          Color(0xFF987344),
-          Color(0xFFF6E1B3),
-          Color(0xFF987344),
+          AppColors.goldShadow,
+          AppColors.lightGold,
+          AppColors.goldShadow,
         ],
-      ).createShader(
-        Rect.fromCircle(center: gold, radius: 40),
-      );
+      ).createShader(Rect.fromCircle(center: gold, radius: 40));
 
     canvas.drawCircle(silver, 40, silverPaint);
     canvas.drawCircle(gold, 40, goldPaint);
@@ -101,15 +92,12 @@ class RingsPainter extends CustomPainter {
       ..lineTo(gold.dx, gold.dy - 30)
       ..close();
 
-    canvas.drawPath(
-      diamond,
-      Paint()..color = const Color(0xFF123B45),
-    );
+    canvas.drawPath(diamond, Paint()..color = AppColors.surface);
 
     canvas.drawPath(
       diamond,
       Paint()
-        ..color = const Color(0xFFD8B982)
+        ..color = AppColors.gold
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );
@@ -133,15 +121,11 @@ class RingsPainter extends CustomPainter {
       ..lineTo(center.dx - 2 * sparkle, center.dy - 2 * sparkle)
       ..close();
 
-    canvas.drawPath(
-      path,
-      Paint()..color = const Color(0xFFD8B982),
-    );
+    canvas.drawPath(path, Paint()..color = AppColors.gold);
   }
 
   @override
   bool shouldRepaint(RingsPainter oldDelegate) {
-    return oldDelegate.progress != progress ||
-        oldDelegate.sparkle != sparkle;
+    return oldDelegate.progress != progress || oldDelegate.sparkle != sparkle;
   }
 }

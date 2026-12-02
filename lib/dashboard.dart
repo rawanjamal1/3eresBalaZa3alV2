@@ -3,6 +3,8 @@ import 'setup.dart';
 import 'models/wedding.dart';
 import 'seating.dart';
 import 'guest_list.dart';
+import 'theme/colors.dart';
+import 'theme/styles.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
@@ -56,10 +58,10 @@ class _DashboardState extends State<Dashboard> {
     required VoidCallback onTap,
   }) {
     return Card(
-      color: const Color(0xFF123B45),
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: Color(0xFF526B74)),
+        side: const BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -69,7 +71,7 @@ class _DashboardState extends State<Dashboard> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 30, color: const Color(0xFFD8B982)),
+              Icon(icon, size: 30, color: AppColors.gold),
               const SizedBox(height: 8),
               Text(
                 title,
@@ -77,14 +79,14 @@ class _DashboardState extends State<Dashboard> {
                 style: const TextStyle(
                   fontFamily: 'ElMessiri',
                   fontSize: 17,
-                  color: Color(0xFFF6F0E7),
+                  color: AppColors.ivory,
                 ),
               ),
               const SizedBox(height: 5),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: Color(0xFFD8B982)),
+                style: const TextStyle(fontSize: 12, color: AppColors.gold),
               ),
             ],
           ),
@@ -107,13 +109,13 @@ class _DashboardState extends State<Dashboard> {
               style: const TextStyle(
                 fontFamily: 'ElMessiri',
                 fontSize: 23,
-                color: Color(0xFFD8B982),
+                color: AppColors.gold,
               ),
             ),
             const SizedBox(width: 15),
-            const Expanded(child: Divider(color: Color(0xFF526B74))),
+            const Expanded(child: Divider(color: AppColors.border)),
             const SizedBox(width: 15),
-            Text(number, style: const TextStyle(color: Color(0xFFD8B982))),
+            Text(number, style: AppTextStyles.goldText),
           ],
         ),
 
@@ -167,11 +169,11 @@ class _DashboardState extends State<Dashboard> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D202B),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('عرس بلا زعل'),
-        backgroundColor: const Color(0xFF123B45),
-        foregroundColor: const Color(0xFFD8B982),
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.gold,
       ),
       body: SafeArea(
         child: Center(
@@ -187,7 +189,7 @@ class _DashboardState extends State<Dashboard> {
                     style: TextStyle(
                       fontFamily: 'Rakkas',
                       fontSize: 44,
-                      color: Color(0xFFF6F0E7),
+                      color: AppColors.ivory,
                     ),
                   ),
                   const Text(
@@ -196,7 +198,7 @@ class _DashboardState extends State<Dashboard> {
                     style: TextStyle(
                       fontFamily: 'ElMessiri',
                       fontSize: 20,
-                      color: Color(0xFFD8B982),
+                      color: AppColors.gold,
                     ),
                   ),
                   const SizedBox(height: 25),

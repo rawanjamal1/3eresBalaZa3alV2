@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../theme/colors.dart';
 
 class TableCard extends StatelessWidget {
   final int number;
   final int seats;
   final int occupied;
   final bool selected;
+  final bool isVip;
   final VoidCallback onTap;
 
   const TableCard({
@@ -14,6 +16,7 @@ class TableCard extends StatelessWidget {
     required this.seats,
     required this.occupied,
     required this.selected,
+    this.isVip = false,
     required this.onTap,
   });
 
@@ -33,9 +36,7 @@ class TableCard extends StatelessWidget {
           width: 16,
           height: 12,
           decoration: BoxDecoration(
-            color: index < occupied
-                ? const Color(0xFF27B7B2)
-                : const Color(0xFFBFC7D1),
+            color: index < occupied ? AppColors.turquoise : AppColors.silver,
             borderRadius: BorderRadius.circular(4),
           ),
         ),
@@ -53,18 +54,15 @@ class TableCard extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF214650) : const Color(0xFF12313D),
+          color: selected ? AppColors.selectedTable : AppColors.normalTable,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
-            color: selected ? const Color(0xFFD8B982) : const Color(0xFF526B74),
+            color: selected ? AppColors.gold : AppColors.border,
             width: selected ? 2 : 1,
           ),
           boxShadow: [
             if (selected)
-              BoxShadow(
-                color: const Color(0xFFD8B982).withAlpha(70),
-                blurRadius: 8,
-              ),
+              BoxShadow(color: AppColors.gold.withAlpha(70), blurRadius: 8),
           ],
         ),
         child: Column(
@@ -87,23 +85,23 @@ class TableCard extends StatelessWidget {
                           height: 96,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: const Color(0xFF0D202B),
-                            border: Border.all(color: const Color(0xFFD8B982)),
+                            color: AppColors.background,
+                            border: Border.all(color: AppColors.gold),
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                'طاولة $number',
+                                isVip ? 'VIP $number' : 'طاولة $number',
                                 style: const TextStyle(
-                                  color: Color(0xFFF6F0E7),
+                                  color: AppColors.ivory,
                                   fontSize: 14,
                                 ),
                               ),
                               Text(
                                 '$occupied/$seats',
                                 style: const TextStyle(
-                                  color: Color(0xFFD8B982),
+                                  color: AppColors.gold,
                                   fontSize: 13,
                                 ),
                               ),
@@ -120,15 +118,13 @@ class TableCard extends StatelessWidget {
             if (seats > 32)
               Text(
                 'عرض 32 من $seats كرسي',
-                style: const TextStyle(color: Color(0xFFC8D2D6), fontSize: 10),
+                style: const TextStyle(color: AppColors.muted, fontSize: 10),
               ),
 
             Text(
               selected ? 'الطاولة المختارة' : 'اختار الطاولة',
               style: TextStyle(
-                color: selected
-                    ? const Color(0xFFD8B982)
-                    : const Color(0xFFC8D2D6),
+                color: selected ? AppColors.gold : AppColors.muted,
                 fontSize: 11,
               ),
             ),

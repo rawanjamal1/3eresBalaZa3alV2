@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'models/wedding.dart';
+import 'theme/colors.dart';
+import 'theme/styles.dart';
 
 class Setup extends StatefulWidget {
   const Setup({super.key});
@@ -12,11 +14,15 @@ class Setup extends StatefulWidget {
 class _SetupState extends State<Setup> {
   final guestsController = TextEditingController();
   final seatsController = TextEditingController();
+  final seatsFocusNode = FocusNode();
+  final buttonFocusNode = FocusNode();
 
   @override
   void dispose() {
     guestsController.dispose();
     seatsController.dispose();
+    seatsFocusNode.dispose();
+    buttonFocusNode.dispose();
     super.dispose();
   }
 
@@ -47,25 +53,39 @@ class _SetupState extends State<Setup> {
   ) {
     return TextField(
       controller: controller,
+      focusNode: controller == seatsController ? seatsFocusNode : null,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       onChanged: (value) {
         setState(() {});
       },
       keyboardType: TextInputType.number,
-      style: const TextStyle(color: Color(0xFFF6F0E7)),
+      textInputAction: controller == guestsController
+          ? TextInputAction.next
+          : TextInputAction.done,
+
+      onSubmitted: (value) {
+        if (controller == guestsController) {
+          seatsFocusNode.requestFocus();
+        } else if (isValid) {
+          buttonFocusNode.requestFocus();
+        } else {
+          FocusScope.of(context).unfocus();
+        }
+      },
+      style: AppTextStyles.body,
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Color(0xFFD8B982)),
-        prefixIcon: Icon(icon, color: Color(0xFFD8B982)),
+        labelStyle: AppTextStyles.goldText,
+        prefixIcon: Icon(icon, color: AppColors.gold),
         filled: true,
-        fillColor: const Color(0xFF0D202B),
+        fillColor: AppColors.background,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: Color(0xFF526B74)),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: Color(0xFFD8B982), width: 2),
+          borderSide: const BorderSide(color: AppColors.gold, width: 2),
         ),
       ),
     );
@@ -74,11 +94,11 @@ class _SetupState extends State<Setup> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D202B),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('هندسة المعازيم'),
-        backgroundColor: const Color(0xFF123B45),
-        foregroundColor: const Color(0xFFD8B982),
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.gold,
       ),
       body: SafeArea(
         child: Center(
@@ -93,7 +113,7 @@ class _SetupState extends State<Setup> {
                     const Icon(
                       Icons.assignment_outlined,
                       size: 65,
-                      color: Color(0xFFD8B982),
+                      color: AppColors.gold,
                     ),
 
                     const SizedBox(height: 20),
@@ -104,7 +124,7 @@ class _SetupState extends State<Setup> {
                         fontFamily: 'ElMessiri',
                         fontWeight: FontWeight.w500,
                         fontSize: 38,
-                        color: Color(0xFFF6F0E7),
+                        color: AppColors.ivory,
                       ),
                     ),
 
@@ -115,7 +135,7 @@ class _SetupState extends State<Setup> {
                         fontFamily: 'ElMessiri',
                         fontWeight: FontWeight.w500,
                         fontSize: 22,
-                        color: Color(0xFFD8B982),
+                        color: AppColors.gold,
                       ),
                     ),
 
@@ -124,9 +144,9 @@ class _SetupState extends State<Setup> {
                     Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF123B45),
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(25),
-                        border: Border.all(color: const Color(0xFFD8B982)),
+                        border: Border.all(color: AppColors.gold),
                       ),
                       child: Column(
                         children: [
@@ -149,7 +169,7 @@ class _SetupState extends State<Setup> {
                           const Text(
                             'عدد الطاولات المطلوبة',
                             style: TextStyle(
-                              color: Color(0xFFC8D2D6),
+                              color: AppColors.muted,
                               fontSize: 16,
                             ),
                           ),
@@ -167,7 +187,7 @@ class _SetupState extends State<Setup> {
                               key: ValueKey(tables),
                               style: const TextStyle(
                                 fontSize: 38,
-                                color: Color(0xFFD8B982),
+                                color: AppColors.gold,
                               ),
                             ),
                           ),
@@ -177,6 +197,7 @@ class _SetupState extends State<Setup> {
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
+                              focusNode: buttonFocusNode,
                               onPressed: isValid
                                   ? () {
                                       FocusScope.of(context).unfocus();
@@ -191,8 +212,8 @@ class _SetupState extends State<Setup> {
                                     }
                                   : null,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFD8B982),
-                                foregroundColor: const Color(0xFF0D202B),
+                                backgroundColor: AppColors.gold,
+                                foregroundColor: AppColors.background,
                                 disabledBackgroundColor: const Color(
                                   0xFF887653,
                                 ),

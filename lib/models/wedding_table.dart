@@ -3,6 +3,7 @@ import 'guest.dart';
 class WeddingTable {
   final int number;
   final int capacity;
+  bool isVip = false;
   final List<Guest> guests = [];
 
   WeddingTable({required this.number, required this.capacity});

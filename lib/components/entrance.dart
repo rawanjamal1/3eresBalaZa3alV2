@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/colors.dart';
 
 class Entrance extends StatelessWidget {
   final Animation<double> animation;
@@ -15,25 +16,25 @@ class Entrance extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF123B45), Color(0xFF24505B), Color(0xFF0D202B)],
+            colors: [
+              AppColors.surface,
+              AppColors.lightSurface,
+              AppColors.background,
+            ],
           ),
-          border: Border.all(color: const Color(0xFFD8B982), width: 2),
+          border: Border.all(color: AppColors.gold, width: 2),
         ),
         padding: const EdgeInsets.all(16),
         child: Stack(
           children: [
             Container(
               decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xFFD8B982), width: 2),
+                border: Border.all(color: AppColors.gold, width: 2),
               ),
             ),
             Align(
               alignment: left ? Alignment.centerRight : Alignment.centerLeft,
-              child: const Icon(
-                Icons.circle,
-                color: Color(0xFFD8B982),
-                size: 18,
-              ),
+              child: const Icon(Icons.circle, color: AppColors.gold, size: 18),
             ),
           ],
         ),
@@ -115,7 +116,7 @@ class HallPainter extends CustomPainter {
       Offset.zero & size,
       Paint()
         ..shader = const RadialGradient(
-          colors: [Color(0xFFF6E1B3), Color(0xFF94784B), Color(0xFF0D202B)],
+          colors: [AppColors.lightGold, AppColors.bronze, AppColors.background],
         ).createShader(Offset.zero & size),
     );
 
@@ -126,7 +127,7 @@ class HallPainter extends CustomPainter {
       ..lineTo(w * 0.15, h)
       ..close();
 
-    canvas.drawPath(aisle, Paint()..color = const Color(0xFFE8D8B7));
+    canvas.drawPath(aisle, Paint()..color = AppColors.beige);
 
     for (int i = 0; i < 3; i++) {
       double y = h * (0.50 + i * 0.16);
@@ -137,13 +138,13 @@ class HallPainter extends CustomPainter {
 
         canvas.drawOval(
           Rect.fromCenter(center: Offset(x, y), width: r * 2, height: r),
-          Paint()..color = const Color(0xFFF6F0E7),
+          Paint()..color = AppColors.ivory,
         );
 
         canvas.drawCircle(
           Offset(x, y),
           r * 0.18,
-          Paint()..color = const Color(0xFFD8B982),
+          Paint()..color = AppColors.gold,
         );
       }
     }
