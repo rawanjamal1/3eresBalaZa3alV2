@@ -82,7 +82,6 @@ class _SeatingState extends State<Seating> {
   void addGuest({bool smart = false}) {
     final firstName = guestController.text.trim();
     final lastName = lastNameController.text.trim();
-    final name = '$firstName $lastName';
     final group = groupController.text.trim();
 
     final currentTable = smart
@@ -94,66 +93,30 @@ class _SeatingState extends State<Seating> {
       return;
     }
 
-    if (firstName.isEmpty) {
-      showMessage('ضروري تكتب اسم المعزوم!');
-      guestFocusNode.requestFocus();
-      return;
-    }
+    final error = wedding.addGuest(
+      table: currentTable,
+      firstName: firstName,
+      lastName: lastName,
+      group: group,
+    );
 
-    if (lastName.isEmpty) {
-      showMessage('ضروري تكتب شهرة المعزوم!');
-      lastNameFocusNode.requestFocus();
-      return;
-    }
+    if (error != null) {
+      showMessage(error);
 
-    for (final table in wedding.tables) {
-      for (final guest in table.guests) {
-        if (guest.name.toLowerCase() == name.toLowerCase()) {
-          showMessage(
-            'هالمعزوم قاعد عالطاولة رقم ${table.number}، بدّك تقعده مطرحين؟ 😂',
-          );
-          return;
-        }
+      if (firstName.isEmpty) {
+        guestFocusNode.requestFocus();
+      } else if (lastName.isEmpty) {
+        lastNameFocusNode.requestFocus();
       }
-    }
 
-    if (currentTable.isFull) {
-      showMessage('الطاولة فلّت! اختار طاولة تانية.');
-      return;
-    }
-
-    if (wedding.remaining <= 0) {
-      showMessage('كل المعازيم صار عندن مطرح!');
       return;
     }
 
     setState(() {
-      final guest = Guest(
-        id: wedding.nextGuestId++,
-        firstName: firstName,
-        lastName: lastName,
-        group: group,
-        tableNumber: currentTable.number,
-      );
-
-      currentTable.guests.add(guest);
       selectedTable = currentTable.number;
-      wedding.undoAction = () {
-        currentTable.guests.remove(guest);
-        guest.tableNumber = null;
-      };
 
       if (!smart && currentTable.isFull && wedding.remaining > 0) {
-        final currentIndex = selectedTable - 1;
-
-        for (int i = 1; i < wedding.tables.length; i++) {
-          final nextIndex = (currentIndex + i) % wedding.tables.length;
-
-          if (!wedding.tables[nextIndex].isFull) {
-            selectedTable = nextIndex + 1;
-            break;
-          }
-        }
+        selectedTable = wedding.nextAvailableTableNumber(selectedTable);
       }
     });
 
@@ -179,10 +142,6 @@ class _SeatingState extends State<Seating> {
   }
 
   Future<void> editGuest(Guest guest) async {
-    final oldFirstName = guest.firstName;
-    final oldLastName = guest.lastName;
-    final oldGroup = guest.group;
-
     final firstController = TextEditingController(text: guest.firstName);
 
     final lastController = TextEditingController(text: guest.lastName);
@@ -265,9 +224,6 @@ class _SeatingState extends State<Seating> {
 
     final newFirstName = firstController.text.trim();
     final newLastName = lastController.text.trim();
-    final newName =
-        '${firstController.text.trim()} '
-        '${lastController.text.trim()}';
 
     final newGroup = editGroupController.text.trim();
 
@@ -277,25 +233,14 @@ class _SeatingState extends State<Seating> {
 
     if (!mounted || confirmed != true) return;
 
-    for (final table in wedding.tables) {
-      for (final otherGuest in table.guests) {
-        if (otherGuest.id != guest.id &&
-            otherGuest.name.toLowerCase() == newName.toLowerCase()) {
-          showMessage('هالاسم موجود من قبل!');
-          return;
-        }
-      }
+    final error = wedding.editGuest(guest, newFirstName, newLastName, newGroup);
+
+    if (error != null) {
+      showMessage(error);
+      return;
     }
 
-    setState(() {
-      guest.updateName(newFirstName, newLastName);
-      guest.group = newGroup;
-
-      wedding.undoAction = () {
-        guest.updateName(oldFirstName, oldLastName);
-        guest.group = oldGroup;
-      };
-    });
+    setState(() {});
 
     showMessage('عدّلنا المعلومات بلا زعل!');
   }
@@ -336,15 +281,7 @@ class _SeatingState extends State<Seating> {
     if (!mounted || confirmed != true) return;
 
     setState(() {
-      final removedGuest = currentGuests.removeAt(index);
-      final oldTableNumber = removedGuest.tableNumber;
-
-      removedGuest.tableNumber = null;
-
-      wedding.undoAction = () {
-        currentGuests.insert(index, removedGuest);
-        removedGuest.tableNumber = oldTableNumber;
-      };
+      wedding.removeGuest(currentTable, index);
     });
 
     showMessage('صار في كرسي فاضي!');
@@ -354,13 +291,7 @@ class _SeatingState extends State<Seating> {
     final source = selectedTable - 1;
     final guest = wedding.tables[source].guests[index];
 
-    final availableTables = <int>[];
-
-    for (int i = 0; i < wedding.tables.length; i++) {
-      if (i != source && !wedding.tables[i].isFull) {
-        availableTables.add(i);
-      }
-    }
+    final availableTables = wedding.availableTableIndexes(source);
 
     if (availableTables.isEmpty) {
       showMessage('ما في مطرح بطاولة تانية!');
@@ -397,17 +328,14 @@ class _SeatingState extends State<Seating> {
 
     if (!mounted || target == null) return;
 
-    setState(() {
-      wedding.tables[source].guests.remove(guest);
-      wedding.tables[target].guests.add(guest);
+    final moved = wedding.moveGuest(source, target, guest);
 
-      guest.tableNumber = wedding.tables[target].number;
-      wedding.undoAction = () {
-        wedding.tables[target].guests.remove(guest);
-        wedding.tables[source].guests.insert(index, guest);
-        guest.tableNumber = source + 1;
-      };
-    });
+    if (!moved) {
+      showMessage('ما في مطرح بطاولة تانية!');
+      return;
+    }
+
+    setState(() {});
 
     showMessage('نقلناه عالطاولة رقم ${target + 1}!');
   }
