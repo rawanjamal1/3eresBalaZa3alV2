@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/colors.dart';
 
 class Feature extends StatelessWidget {
   final String title;
@@ -17,11 +16,13 @@ class Feature extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Card(
-      color: AppColors.surface,
+      color: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: colors.outlineVariant),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -31,22 +32,22 @@ class Feature extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 30, color: AppColors.gold),
+              Icon(icon, size: 30, color: colors.primary),
               const SizedBox(height: 8),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'ElMessiri',
                   fontSize: 17,
-                  color: AppColors.ivory,
+                  color: colors.onSurface,
                 ),
               ),
               const SizedBox(height: 5),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: AppColors.gold),
+                style: TextStyle(fontSize: 12, color: colors.primary),
               ),
             ],
           ),

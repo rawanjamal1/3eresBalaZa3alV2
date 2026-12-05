@@ -1,34 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:animated_theme_switcher/animated_theme_switcher.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'welcome.dart';
-import 'theme/colors.dart';
+import 'theme/app_theme.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final prefs = await SharedPreferences.getInstance();
+  final isDark = prefs.getBool('isDark') ?? false;
+
+  runApp(MyApp(isDark: isDark));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final bool isDark;
+
+  const MyApp({super.key, this.isDark = false});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'عرس بلا زعل',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.light,
-        fontFamily: 'Alexandria',
-        scaffoldBackgroundColor: AppColors.background,
-        colorScheme: ColorScheme.light(
-          primary: AppColors.gold,
-          secondary: AppColors.turquoise,
-          surface: AppColors.surface,
-          error: AppColors.danger,
-          onPrimary: AppColors.ivory,
-          onSurface: AppColors.ivory,
-        ),
-      ),
-      home: const Welcome(),
+    return ThemeProvider(
+      initTheme: isDark ? AppTheme.dark : AppTheme.light,
+      builder: (context, theme) {
+        return MaterialApp(
+          title: 'عرس بلا زعل',
+          debugShowCheckedModeBanner: false,
+          theme: theme,
+          home: const Welcome(),
+        );
+      },
     );
   }
 }

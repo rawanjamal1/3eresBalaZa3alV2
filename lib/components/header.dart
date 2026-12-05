@@ -17,11 +17,21 @@ class Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(title, textAlign: TextAlign.center, style: titleStyle),
-        Text(subtitle, textAlign: TextAlign.center, style: subtitleStyle),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: titleStyle.copyWith(color: colors.onSurface),
+        ),
+        Text(
+          subtitle,
+          textAlign: TextAlign.center,
+          style: subtitleStyle.copyWith(color: colors.primary),
+        ),
       ],
     );
   }

@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/colors.dart';
-import '../theme/styles.dart';
 
 class Category extends StatelessWidget {
   final String number;
@@ -16,22 +14,24 @@ class Category extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Column(
       children: [
         Row(
           children: [
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'ElMessiri',
                 fontSize: 23,
-                color: AppColors.gold,
+                color: colors.primary,
               ),
             ),
             const SizedBox(width: 15),
-            const Expanded(child: Divider(color: AppColors.border)),
+            Expanded(child: Divider(color: colors.outlineVariant)),
             const SizedBox(width: 15),
-            Text(number, style: AppTextStyles.goldText),
+            Text(number, style: TextStyle(color: colors.primary)),
           ],
         ),
         const SizedBox(height: 12),

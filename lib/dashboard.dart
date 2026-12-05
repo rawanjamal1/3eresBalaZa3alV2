@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'setup.dart';
 import 'models/wedding.dart';
 import 'seating.dart';
 import 'guest_list.dart';
 import 'components/header.dart';
-import 'theme/colors.dart';
 import 'components/app_bar.dart';
 import 'components/feature.dart';
 import 'components/category.dart';
+import 'components/theme_switch.dart';
 import 'theme/styles.dart';
 import 'components/route.dart';
 
@@ -62,100 +63,101 @@ class _DashboardState extends State<Dashboard> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: MyAppBar(text: 'عرس بلا زعل'),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1000),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  const Header(
-                    title: 'العرس عَ ذوقك!',
-                    subtitle: 'كل التفاصيل بإيدك... والزعل ممنوع',
-                    titleStyle: AppTextStyles.dashboardTitle,
-                    subtitleStyle: AppTextStyles.dashboardSubtitle,
-                  ),
-
-                  const SizedBox(height: 25),
-
-                  Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: Column(
-                      children: [
-                        Category(
-                          number: '01',
-                          title: 'المعازيم',
-                          cards: [
-                            Feature(
-                              title: 'هندسة المعازيم',
-                              subtitle: 'Seating Planner',
-                              icon: Icons.event_seat_outlined,
-                              onTap: openSeating,
-                            ),
-
-                            Feature(
-                              title: 'لائحة المعازيم',
-                              subtitle: 'Guest Management',
-                              icon: Icons.people_outline,
-                              onTap: openGuestList,
-                            ),
-
-                            Feature(
-                              title: 'مين وصل؟',
-                              subtitle: 'Attendance',
-                              icon: Icons.how_to_reg_outlined,
-                              onTap: () => comingSoon(context),
-                            ),
-                          ],
-                        ),
-
-                        Category(
-                          number: '02',
-                          title: 'التجهيزات',
-                          cards: [
-                            Feature(
-                              title: 'هندسة القاعة',
-                              subtitle: 'Hall Designer',
-                              icon: Icons.grid_view_rounded,
-                              onTap: () => comingSoon(context),
-                            ),
-
-                            Feature(
-                              title: 'دعوات بلا زعل',
-                              subtitle: 'Invitations',
-                              icon: Icons.mail_outline,
-                              onTap: () => comingSoon(context),
-                            ),
-                          ],
-                        ),
-
-                        Category(
-                          number: '03',
-                          title: 'التخطيط',
-                          cards: [
-                            Feature(
-                              title: 'حسابات العرس',
-                              subtitle: 'Wedding Budget',
-                              icon: Icons.account_balance_wallet_outlined,
-                              onTap: () => comingSoon(context),
-                            ),
-
-                            Feature(
-                              title: 'شو بعد ناقصنا؟',
-                              subtitle: 'Checklist',
-                              icon: Icons.checklist_rounded,
-                              onTap: () => comingSoon(context),
-                            ),
-                          ],
-                        ),
-                      ],
+    return ThemeSwitchingArea(
+      child: Scaffold(
+        appBar: MyAppBar(text: 'عرس بلا زعل', actions: const [ThemeSwitch()]),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1000),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    const Header(
+                      title: 'العرس عَ ذوقك!',
+                      subtitle: 'كل التفاصيل بإيدك... والزعل ممنوع',
+                      titleStyle: AppTextStyles.dashboardTitle,
+                      subtitleStyle: AppTextStyles.dashboardSubtitle,
                     ),
-                  ),
-                ],
+
+                    const SizedBox(height: 25),
+
+                    Directionality(
+                      textDirection: TextDirection.rtl,
+                      child: Column(
+                        children: [
+                          Category(
+                            number: '01',
+                            title: 'المعازيم',
+                            cards: [
+                              Feature(
+                                title: 'هندسة المعازيم',
+                                subtitle: 'Seating Planner',
+                                icon: Icons.event_seat_outlined,
+                                onTap: openSeating,
+                              ),
+
+                              Feature(
+                                title: 'لائحة المعازيم',
+                                subtitle: 'Guest Management',
+                                icon: Icons.people_outline,
+                                onTap: openGuestList,
+                              ),
+
+                              Feature(
+                                title: 'مين وصل؟',
+                                subtitle: 'Attendance',
+                                icon: Icons.how_to_reg_outlined,
+                                onTap: () => comingSoon(context),
+                              ),
+                            ],
+                          ),
+
+                          Category(
+                            number: '02',
+                            title: 'التجهيزات',
+                            cards: [
+                              Feature(
+                                title: 'هندسة القاعة',
+                                subtitle: 'Hall Designer',
+                                icon: Icons.grid_view_rounded,
+                                onTap: () => comingSoon(context),
+                              ),
+
+                              Feature(
+                                title: 'دعوات بلا زعل',
+                                subtitle: 'Invitations',
+                                icon: Icons.mail_outline,
+                                onTap: () => comingSoon(context),
+                              ),
+                            ],
+                          ),
+
+                          Category(
+                            number: '03',
+                            title: 'التخطيط',
+                            cards: [
+                              Feature(
+                                title: 'حسابات العرس',
+                                subtitle: 'Wedding Budget',
+                                icon: Icons.account_balance_wallet_outlined,
+                                onTap: () => comingSoon(context),
+                              ),
+
+                              Feature(
+                                title: 'شو بعد ناقصنا؟',
+                                subtitle: 'Checklist',
+                                icon: Icons.checklist_rounded,
+                                onTap: () => comingSoon(context),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
