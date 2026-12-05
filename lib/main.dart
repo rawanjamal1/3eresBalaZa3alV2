@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:rive/rive.dart' as rive;
 import 'welcome.dart';
 import 'theme/colors.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await rive.RiveNative.init();
+
   runApp(const MyApp());
 }
 

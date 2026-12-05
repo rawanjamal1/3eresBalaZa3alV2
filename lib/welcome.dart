@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'components/rings.dart';
+import 'components/mascot.dart';
 import 'dashboard.dart';
 import 'theme/colors.dart';
 import 'components/route.dart';
@@ -11,27 +11,8 @@ class Welcome extends StatefulWidget {
   State<Welcome> createState() => _WelcomeState();
 }
 
-class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
-  late AnimationController controller;
+class _WelcomeState extends State<Welcome> {
   bool opening = false;
-
-  @override
-  void initState() {
-    super.initState();
-
-    controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    );
-
-    controller.forward();
-  }
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
 
   Future<void> openDashboard() async {
     if (opening) return;
@@ -59,17 +40,9 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Container(
-                      width: 280,
-                      height: 280,
-                      decoration: const BoxDecoration(
-                        color: AppColors.selectedTable,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(child: Rings(animation: controller)),
-                    ),
+                    const SizedBox(width: 280, height: 280, child: Mascot()),
 
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 20),
 
                     const Text(
                       'عرس بلا زعل',
