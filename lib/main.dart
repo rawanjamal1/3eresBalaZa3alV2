@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'welcome.dart';
+import 'theme/colors.dart';
 
 void main() {
   runApp(const MyApp());
@@ -13,7 +14,20 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'عرس بلا زعل',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(fontFamily: 'Alexandria'),
+      theme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.light,
+        fontFamily: 'Alexandria',
+        scaffoldBackgroundColor: AppColors.background,
+        colorScheme: ColorScheme.light(
+          primary: AppColors.gold,
+          secondary: AppColors.turquoise,
+          surface: AppColors.surface,
+          error: AppColors.danger,
+          onPrimary: AppColors.ivory,
+          onSurface: AppColors.ivory,
+        ),
+      ),
       home: const Welcome(),
     );
   }
