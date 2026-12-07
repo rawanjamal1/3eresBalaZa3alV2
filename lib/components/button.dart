@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/styles.dart';
@@ -33,15 +34,21 @@ class CustomButton extends StatefulWidget {
 }
 
 class _CustomButtonState extends State<CustomButton> {
-  bool pressed = false;
+  int? pressedPointer;
 
   bool get enabled => widget.onPressed != null;
 
-  void updatePressed(bool value) {
-    if (pressed == value) return;
-
+  void startPress(PointerDownEvent event) {
+    if (event.buttons != kPrimaryButton || pressedPointer != null) return;
     setState(() {
-      pressed = value;
+      pressedPointer = event.pointer;
+    });
+  }
+
+  void endPress(PointerEvent event) {
+    if (pressedPointer != event.pointer) return;
+    setState(() {
+      pressedPointer = null;
     });
   }
 
@@ -113,14 +120,14 @@ class _CustomButtonState extends State<CustomButton> {
     }
 
     return Listener(
-      onPointerDown: enabled ? (_) => updatePressed(true) : null,
+      onPointerDown: enabled ? startPress : null,
 
-      onPointerUp: (_) => updatePressed(false),
+      onPointerUp: endPress,
 
-      onPointerCancel: (_) => updatePressed(false),
+      onPointerCancel: endPress,
 
       child: AnimatedScale(
-        scale: enabled && pressed ? 0.96 : 1.0,
+        scale: enabled && pressedPointer != null ? 0.96 : 1.0,
 
         duration: const Duration(milliseconds: 120),
 
