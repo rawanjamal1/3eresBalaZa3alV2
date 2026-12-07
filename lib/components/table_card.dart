@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../theme/colors.dart';
 
 class TableCard extends StatelessWidget {
+  static const maxVisibleSeats = 32;
+
   final int number;
   final int seats;
   final int occupied;
@@ -20,7 +22,7 @@ class TableCard extends StatelessWidget {
     required this.onTap,
   });
 
-  Widget chair(int index, int count, ColorScheme colors, bool isDark) {
+  Widget chair(int index, int count, Color color, Duration duration) {
     final angle = (2 * math.pi * index / count) - math.pi / 2;
 
     final x = 78 + 65 * math.cos(angle);
@@ -32,15 +34,12 @@ class TableCard extends StatelessWidget {
       child: Transform.rotate(
         angle: angle + math.pi / 2,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+          duration: duration,
+          curve: Curves.easeOut,
           width: 16,
           height: 12,
           decoration: BoxDecoration(
-            color: index < occupied
-                ? colors.secondary
-                : isDark
-                ? const Color(0xFF665F72)
-                : AppColors.silver,
+            color: color,
             borderRadius: BorderRadius.circular(4),
           ),
         ),
@@ -54,7 +53,12 @@ class TableCard extends StatelessWidget {
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
-    final visibleSeats = math.min(seats, 32);
+    final visibleSeats = math.min(seats, maxVisibleSeats);
+    final visibleOccupied = math.min(occupied, visibleSeats);
+    final emptyChairColor = isDark ? const Color(0xFF665F72) : AppColors.silver;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
 
     final selectedColor = isDark
         ? const Color(0xFF514354)
@@ -65,7 +69,8 @@ class TableCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: duration,
+        curve: Curves.easeOut,
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: selected ? selectedColor : normalColor,
@@ -92,7 +97,14 @@ class TableCard extends StatelessWidget {
                       alignment: Alignment.center,
                       children: [
                         for (int i = 0; i < visibleSeats; i++)
-                          chair(i, visibleSeats, colors, isDark),
+                          chair(
+                            i,
+                            visibleSeats,
+                            i < visibleOccupied
+                                ? colors.secondary
+                                : emptyChairColor,
+                            duration,
+                          ),
 
                         Container(
                           width: 96,
@@ -129,9 +141,9 @@ class TableCard extends StatelessWidget {
               ),
             ),
 
-            if (seats > 32)
+            if (seats > maxVisibleSeats)
               Text(
-                'عرض 32 من $seats كرسي',
+                'عرض $maxVisibleSeats من $seats كرسي',
                 style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10),
               ),
 

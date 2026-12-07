@@ -34,12 +34,25 @@ class CounterCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(
-            '$value',
-            style: TextStyle(
-              color: numberColor ?? colors.primary,
-              fontSize: numberSize,
-            ),
+          TweenAnimationBuilder<int>(
+            tween: IntTween(end: value),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+            builder: (context, number, child) {
+              return Text(
+                '$number',
+                semanticsLabel: '$value',
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: numberColor ?? colors.primary,
+                  fontSize: numberSize,
+                ),
+              );
+            },
           ),
           Text(
             label,

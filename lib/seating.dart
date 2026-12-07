@@ -517,6 +517,9 @@ class _SeatingState extends State<Seating> {
   }
 
   Widget progressBar() {
+    final currentProgress = progress;
+    final percentage = '${(currentProgress * 100).round()}%';
+
     return Center(
       child: Container(
         width: 450,
@@ -539,7 +542,7 @@ class _SeatingState extends State<Seating> {
                 ),
 
                 Text(
-                  '${(progress * 100).round()}%',
+                  percentage,
                   style: TextStyle(color: colors.primary, fontSize: 22),
                 ),
               ],
@@ -550,11 +553,21 @@ class _SeatingState extends State<Seating> {
             ClipRRect(
               borderRadius: BorderRadius.circular(20),
 
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 12,
-                backgroundColor: background,
-                color: colors.secondary,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: currentProgress),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                builder: (context, value, child) {
+                  return LinearProgressIndicator(
+                    value: value,
+                    semanticsValue: percentage,
+                    minHeight: 12,
+                    backgroundColor: background,
+                    color: colors.secondary,
+                  );
+                },
               ),
             ),
 
