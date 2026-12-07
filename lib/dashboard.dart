@@ -25,6 +25,8 @@ class Dashboard extends StatefulWidget {
 }
 
 class _DashboardState extends State<Dashboard> {
+  // Keep the live page mounted as ThemeSwitchingArea moves it into its overlay.
+  final scaffoldKey = GlobalKey<ScaffoldState>();
   Wedding? wedding;
 
   Future<void> openSeating() async {
@@ -159,6 +161,7 @@ class _DashboardState extends State<Dashboard> {
   Widget build(BuildContext context) {
     return ThemeSwitchingArea(
       child: Scaffold(
+        key: scaffoldKey,
         appBar: MyAppBar(text: 'عرس بلا زعل', actions: const [ThemeSwitch()]),
         body: SafeArea(
           child: Align(

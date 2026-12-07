@@ -16,6 +16,7 @@ class Welcome extends StatefulWidget {
 }
 
 class _WelcomeState extends State<Welcome> {
+  final scaffoldKey = GlobalKey<ScaffoldState>();
   bool opening = false;
 
   Future<void> openDashboard() async {
@@ -50,6 +51,7 @@ class _WelcomeState extends State<Welcome> {
 
     return ThemeSwitchingArea(
       child: Scaffold(
+        key: scaffoldKey,
         backgroundColor: theme.scaffoldBackgroundColor,
         body: SafeArea(
           child: Stack(

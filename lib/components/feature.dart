@@ -110,21 +110,30 @@ class _FeatureState extends State<Feature> {
             child: Padding(
               padding: EdgeInsets.all(featured ? 16 : 12),
               child: featured
-                  ? Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [icon, const SizedBox(height: 7), labels],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const CustomPaint(
-                          size: Size.square(78),
-                          painter: _TableIllustration(),
-                        ),
-                      ],
+                  ? LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.maxWidth;
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  icon,
+                                  const SizedBox(height: 7),
+                                  labels,
+                                ],
+                              ),
+                            ),
+                            SizedBox(width: math.min(8.0, width * 0.1)),
+                            CustomPaint(
+                              size: Size.square(math.min(78.0, width / 3)),
+                              painter: const _TableIllustration(),
+                            ),
+                          ],
+                        );
+                      },
                     )
                   : Column(
                       mainAxisSize: MainAxisSize.min,

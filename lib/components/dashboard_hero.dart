@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../models/wedding.dart';
 import '../theme/colors.dart';
@@ -32,7 +33,11 @@ class DashboardHero extends StatelessWidget {
         builder: (context, constraints) {
           final compact = constraints.maxWidth < 310;
           final wide = constraints.maxWidth >= 650;
-          final circleSize = compact ? 64.0 : 94.0;
+          final mascotSize = math.min(
+            compact ? 80.0 : 117.5,
+            constraints.maxWidth * 0.42,
+          );
+          final gap = math.min(wide ? 24.0 : 8.0, constraints.maxWidth * 0.1);
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -69,15 +74,15 @@ class DashboardHero extends StatelessWidget {
                           ],
                         ),
                       ),
-                      SizedBox(width: wide ? 24 : 8),
+                      SizedBox(width: gap),
                       SizedBox.square(
-                        dimension: circleSize * 1.25,
+                        dimension: mascotSize,
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
                             Container(
-                              width: circleSize,
-                              height: circleSize,
+                              width: mascotSize * 0.8,
+                              height: mascotSize * 0.8,
                               decoration: BoxDecoration(
                                 color: colors.primary.withValues(alpha: 0.12),
                                 shape: BoxShape.circle,
@@ -93,7 +98,11 @@ class DashboardHero extends StatelessWidget {
               ),
               if (currentWedding != null) ...[
                 const SizedBox(height: 12),
-                weddingSummary(context, currentWedding),
+                weddingSummary(
+                  context,
+                  currentWedding,
+                  narrow: constraints.maxWidth < 180,
+                ),
               ] else if (!wide) ...[
                 const SizedBox(height: 12),
                 preparationMessage,
@@ -105,51 +114,65 @@ class DashboardHero extends StatelessWidget {
     );
   }
 
-  Widget weddingSummary(BuildContext context, Wedding wedding) {
+  Widget weddingSummary(
+    BuildContext context,
+    Wedding wedding, {
+    required bool narrow,
+  }) {
     final colors = Theme.of(context).colorScheme;
     final seated = wedding.totalSeated;
     final progress = seated / wedding.totalGuests;
     final percentage = '${(progress * 100).round()}%';
 
     Widget counter(String label, int value) {
-      return Expanded(
-        child: CounterCard(
-          label: label,
-          value: value,
-          width: null,
-          numberSize: 20,
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-          labelStyle: AppTextStyles.caption.copyWith(fontSize: 11),
-        ),
+      return CounterCard(
+        label: label,
+        value: value,
+        width: null,
+        numberSize: 20,
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        labelStyle: AppTextStyles.caption.copyWith(fontSize: 11),
       );
     }
 
+    final counters = [
+      counter('كل المعازيم', wedding.totalGuests),
+      counter('صار عندن مطرح', seated),
+      counter('عدد الطاولات', wedding.tableCount),
+    ];
+    final progressLabel = Text(
+      'تقدّم توزيع المعازيم',
+      style: TextStyle(color: colors.onSurface, fontSize: 12),
+    );
+    final progressValue = Text(
+      percentage,
+      style: TextStyle(color: colors.onSurface, fontSize: 13),
+    );
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        Flex(
+          direction: narrow ? Axis.vertical : Axis.horizontal,
+          crossAxisAlignment: narrow
+              ? CrossAxisAlignment.stretch
+              : CrossAxisAlignment.center,
+          spacing: 6,
           children: [
-            counter('كل المعازيم', wedding.totalGuests),
-            const SizedBox(width: 6),
-            counter('صار عندن مطرح', seated),
-            const SizedBox(width: 6),
-            counter('عدد الطاولات', wedding.tableCount),
+            for (final card in counters)
+              if (narrow) card else Expanded(child: card),
           ],
         ),
         const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'تقدّم توزيع المعازيم',
-                style: TextStyle(color: colors.onSurface, fontSize: 12),
-              ),
-            ),
-            Text(
-              percentage,
-              style: TextStyle(color: colors.onSurface, fontSize: 13),
-            ),
-          ],
-        ),
+        if (narrow)
+          Wrap(spacing: 6, children: [progressLabel, progressValue])
+        else
+          Row(
+            children: [
+              Expanded(child: progressLabel),
+              progressValue,
+            ],
+          ),
         const SizedBox(height: 6),
         LinearProgressIndicator(
           value: progress,

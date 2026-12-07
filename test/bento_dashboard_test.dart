@@ -4,6 +4,7 @@ import 'package:eres_bala_zaal/components/dashboard_hero.dart';
 import 'package:eres_bala_zaal/components/feature.dart';
 import 'package:eres_bala_zaal/dashboard.dart';
 import 'package:eres_bala_zaal/guest_list.dart';
+import 'package:eres_bala_zaal/models/wedding.dart';
 import 'package:eres_bala_zaal/seating.dart';
 import 'package:eres_bala_zaal/setup.dart';
 import 'package:eres_bala_zaal/theme/app_theme.dart';
@@ -210,10 +211,21 @@ void main() {
       await tap(tester, find.text('يلا بلا مشاكل'));
       expect(tester.widget<DashboardHero>(hero).mascot, same(mascot));
       expect(Theme.of(tester.element(hero)).brightness, Brightness.light);
+      final mascotFinder = find.byKey(mascot.key!, skipOffstage: false);
+      final welcomeMascot = find.descendant(
+        of: find.byType(Welcome, skipOffstage: false),
+        matching: mascotFinder,
+        skipOffstage: false,
+      );
+      final dashboardMascot = find.descendant(of: hero, matching: mascotFinder);
+      final welcomeElement = tester.element(welcomeMascot);
+      final dashboardElement = tester.element(dashboardMascot);
 
       await tap(tester, find.byTooltip('Change theme'));
       expect(Theme.of(tester.element(hero)).brightness, Brightness.dark);
       expect((await SharedPreferences.getInstance()).getBool('isDark'), isTrue);
+      expect(tester.element(welcomeMascot), same(welcomeElement));
+      expect(tester.element(dashboardMascot), same(dashboardElement));
     },
   );
 
@@ -263,5 +275,106 @@ void main() {
     expect(toggle.hitTestable(), findsOneWidget);
     expect(Theme.of(tester.element(toggle)).brightness, Brightness.dark);
     expect((await SharedPreferences.getInstance()).getBool('isDark'), isTrue);
+  });
+
+  testWidgets(
+    'Dashboard fits desktop and mobile widths on active theme frames',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await openScreen(
+        tester,
+        screen: const Welcome(mascot: SizedBox.shrink()),
+        width: 1440,
+      );
+      await tap(tester, find.text('يلا بلا مشاكل'));
+      final toggle = find.byTooltip('Change theme');
+      final controller = ThemeModelInheritedNotifier.of(
+        tester.element(toggle),
+      ).controller;
+
+      Future<void> resize(double width) async {
+        tester.view.devicePixelRatio = 3;
+        tester.view.physicalSize = Size(width * 3, 852 * 3);
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(tester.takeException(), isNull, reason: 'Viewport width $width');
+      }
+
+      for (final width in [1000.0, 768.0, 699.0, 393.0]) {
+        await resize(width);
+      }
+      await tester.tap(toggle);
+      await tester.pump();
+      expect(controller.isAnimating, isTrue);
+      for (final width in [
+        393.0,
+        320.0,
+        160.0,
+        130.0,
+        90.0,
+        48.0,
+        2.0,
+        393.0,
+      ]) {
+        await resize(width);
+      }
+      expect(controller.isAnimating, isTrue);
+      await tester.pumpAndSettle();
+      expect(Theme.of(tester.element(hero)).brightness, Brightness.dark);
+
+      await tester.tap(toggle);
+      await tester.pump();
+      expect(controller.isAnimating, isTrue);
+      for (final width in [393.0, 393.0, 699.0, 700.0, 768.0, 1440.0]) {
+        await resize(width);
+      }
+      expect(controller.isAnimating, isTrue);
+      await tester.pumpAndSettle();
+      expect(Theme.of(tester.element(hero)).brightness, Brightness.light);
+      expect(find.byType(Feature), findsNWidgets(7));
+      expect(
+        (await SharedPreferences.getInstance()).getBool('isDark'),
+        isFalse,
+      );
+    },
+  );
+
+  testWidgets('Wedding summary fits narrow constraints and keeps real values', (
+    tester,
+  ) async {
+    final wedding = Wedding(totalGuests: 12, seatsPerTable: 4);
+    expect(
+      wedding.addGuest(
+        table: wedding.tables.first,
+        firstName: 'Ali',
+        lastName: 'Ahmad',
+        group: '',
+      ),
+      isNull,
+    );
+    await openScreen(
+      tester,
+      width: 100,
+      screen: Scaffold(
+        body: SingleChildScrollView(
+          child: DashboardHero(
+            wedding: wedding,
+            mascot: const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester
+          .widgetList<CounterCard>(find.byType(CounterCard))
+          .map((card) => card.value),
+      [12, 1, 3],
+    );
+    expect(
+      tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .value,
+      1 / 12,
+    );
   });
 }

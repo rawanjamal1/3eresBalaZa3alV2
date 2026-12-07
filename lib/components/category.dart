@@ -23,39 +23,59 @@ class Category extends StatelessWidget {
         ? AppColors.bronze
         : colors.primary;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
+    final heading = Text(
+      title,
+      style: TextStyle(
+        fontFamily: 'ElMessiri',
+        fontSize: 23,
+        color: headingColor,
+      ),
+    );
+    final numberLabel = Text(
+      number,
+      style: TextStyle(color: colors.onSurfaceVariant),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final narrow = constraints.maxWidth < 180;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontFamily: 'ElMessiri',
-                fontSize: 23,
-                color: headingColor,
+            if (narrow)
+              Wrap(
+                spacing: 10,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [heading, numberLabel],
+              )
+            else
+              Row(
+                spacing: 10,
+                children: [
+                  heading,
+                  Expanded(child: Divider(color: colors.outlineVariant)),
+                  numberLabel,
+                ],
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(child: Divider(color: colors.outlineVariant)),
-            const SizedBox(width: 10),
-            Text(number, style: TextStyle(color: colors.onSurfaceVariant)),
+            const SizedBox(height: 12),
+            if (leadCard != null) ...[leadCard!, const SizedBox(height: 10)],
+            if (narrow)
+              Column(
+                spacing: 10,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: cards,
+              )
+            else
+              IntrinsicHeight(
+                child: Row(
+                  spacing: 10,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final card in cards) Expanded(child: card)],
+                ),
+              ),
           ],
-        ),
-        const SizedBox(height: 12),
-        if (leadCard != null) ...[leadCard!, const SizedBox(height: 10)],
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (int index = 0; index < cards.length; index++) ...[
-                if (index > 0) const SizedBox(width: 10),
-                Expanded(child: cards[index]),
-              ],
-            ],
-          ),
-        ),
-      ],
+        );
+      },
     );
   }
 }
