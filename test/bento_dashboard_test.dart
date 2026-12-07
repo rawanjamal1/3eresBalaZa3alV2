@@ -7,6 +7,7 @@ import 'package:eres_bala_zaal/guest_list.dart';
 import 'package:eres_bala_zaal/seating.dart';
 import 'package:eres_bala_zaal/setup.dart';
 import 'package:eres_bala_zaal/theme/app_theme.dart';
+import 'package:eres_bala_zaal/theme/colors.dart';
 import 'package:eres_bala_zaal/welcome.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,9 +19,10 @@ void main() {
     WidgetTester tester, {
     Widget screen = const Dashboard(),
     double width = 768,
+    double height = 880,
     bool dark = false,
   }) async {
-    tester.view.physicalSize = Size(width, 880);
+    tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -52,12 +54,19 @@ void main() {
     'شو بعد ناقصنا؟': 'Checklist',
   };
 
-  for (final width in [320.0, 390.0, 768.0, 1440.0]) {
+  for (final width in [320.0, 390.0, 393.0, 768.0, 1440.0]) {
     testWidgets('Bento displays all seven cards at ${width.toInt()} px', (
       tester,
     ) async {
       final dark = width == 390 || width == 1440;
-      await openScreen(tester, width: width, dark: dark);
+      const mascot = SizedBox(key: ValueKey('hero mascot'));
+      await openScreen(
+        tester,
+        screen: const Dashboard(mascot: mascot),
+        width: width,
+        height: width == 393 ? 852 : 880,
+        dark: dark,
+      );
       expect(find.byType(Feature), findsNWidgets(7));
       expect(find.text('العرس عَ ذوقك!'), findsOneWidget);
       expect(find.text('كل التفاصيل بإيدك... والزعل ممنوع'), findsOneWidget);
@@ -65,6 +74,17 @@ void main() {
       expect(find.byType(CounterCard), findsNothing);
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(Directionality.of(tester.element(hero)), TextDirection.rtl);
+      final mascotBounds = tester.getRect(
+        find.byKey(const ValueKey('hero mascot')),
+      );
+      expect(mascotBounds.size, Size.square(width == 320 ? 80 : 117.5));
+      final heroBounds = tester.getRect(hero);
+      expect(heroBounds.contains(mascotBounds.topLeft), isTrue);
+      expect(heroBounds.contains(mascotBounds.bottomRight), isTrue);
+      if (width == 1440) {
+        final headingBounds = tester.getRect(find.text('العرس عَ ذوقك!'));
+        expect(headingBounds.right - mascotBounds.left, lessThanOrEqualTo(570));
+      }
 
       final primarySize = tester.getSize(seatingFeature);
       final primaryArea = primarySize.width * primarySize.height;
@@ -89,6 +109,13 @@ void main() {
       );
       final theme = dark ? AppTheme.dark : AppTheme.light;
       expect(card.color, theme.colorScheme.primary);
+      for (final title in ['المعازيم', 'التجهيزات', 'التخطيط']) {
+        final heading = tester.widget<Text>(find.text(title));
+        expect(
+          heading.style!.color,
+          dark ? theme.colorScheme.primary : AppColors.bronze,
+        );
+      }
       final hall = find.widgetWithText(Feature, 'هندسة القاعة');
       if (width >= 768) {
         expect(
@@ -100,6 +127,12 @@ void main() {
           tester.getBottomLeft(seatingFeature).dy,
           lessThan(tester.getTopLeft(hall).dy),
         );
+      }
+      for (final label in labels.keys) {
+        final target = find.text(label);
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        expect(target.hitTestable(), findsOneWidget);
       }
       expect(tester.takeException(), isNull);
     });
@@ -204,4 +237,31 @@ void main() {
       expect(find.byType(Dashboard), findsOneWidget);
     },
   );
+
+  testWidgets('Toolbar fits a temporary 1.6 px resize during a theme switch', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await openScreen(tester, width: 393, height: 852);
+
+    final toggle = find.byTooltip('Change theme');
+    final controller = ThemeModelInheritedNotifier.of(
+      tester.element(toggle),
+    ).controller;
+    await tester.tap(toggle);
+    await tester.pump();
+    expect(controller.isAnimating, isTrue);
+
+    tester.view.devicePixelRatio = 2.5;
+    tester.view.physicalSize = const Size(4, 4);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(tester.takeException(), isNull);
+
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(393, 852);
+    await tester.pumpAndSettle();
+    expect(toggle.hitTestable(), findsOneWidget);
+    expect(Theme.of(tester.element(toggle)).brightness, Brightness.dark);
+    expect((await SharedPreferences.getInstance()).getBool('isDark'), isTrue);
+  });
 }

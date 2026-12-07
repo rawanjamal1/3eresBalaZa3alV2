@@ -7,5 +7,12 @@ class MyAppBar extends AppBar {
     required String text,
     super.primary = true,
     List<Widget>? actions,
-  }) : super(title: Text(text), actions: actions ?? const [ThemeSwitch()]);
+  }) : super(
+         title: Text(text),
+         // AppBar lays out non-flex actions at their natural width.
+         actions: [
+           for (final action in actions ?? const [ThemeSwitch()])
+             Flexible(child: action),
+         ],
+       );
 }
