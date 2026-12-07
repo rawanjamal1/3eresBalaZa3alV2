@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:animated_theme_switcher/animated_theme_switcher.dart';
+import 'components/button.dart';
 import 'components/mascot.dart';
 import 'components/theme_switch.dart';
 import 'components/route.dart';
 import 'dashboard.dart';
 
 class Welcome extends StatefulWidget {
-  const Welcome({super.key});
+  final Widget mascot;
+
+  const Welcome({super.key, this.mascot = const Mascot()});
 
   @override
   State<Welcome> createState() => _WelcomeState();
@@ -57,10 +60,10 @@ class _WelcomeState extends State<Welcome> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const SizedBox(
+                          SizedBox(
                             width: 280,
                             height: 280,
-                            child: Mascot(),
+                            child: widget.mascot,
                           ),
 
                           const SizedBox(height: 20),
@@ -108,36 +111,20 @@ class _WelcomeState extends State<Welcome> {
                           const SizedBox(height: 40),
 
                           SizedBox(
-                            width: double.infinity,
                             height: 58,
-                            child: ElevatedButton(
+                            child: CustomButton(
+                              label: 'يلا بلا مشاكل',
                               onPressed: openDashboard,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: colors.primary,
-                                foregroundColor: colors.onPrimary,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                              ),
-                              child: const Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Icon(Icons.arrow_back_rounded),
-                                  Flexible(
-                                    child: Text(
-                                      'يلا بلا مشاكل',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontFamily: 'Alexandria',
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 18,
-                                      ),
-                                    ),
-                                  ),
-                                  Icon(Icons.favorite_border_rounded),
-                                ],
+                              icon: Icons.arrow_back_rounded,
+                              trailingIcon: Icons.favorite_border_rounded,
+                              fullWidth: true,
+                              padding: null,
+                              borderRadius: 20,
+                              elevation: 0,
+                              textStyle: const TextStyle(
+                                fontFamily: 'Alexandria',
+                                fontWeight: FontWeight.w600,
+                                fontSize: 18,
                               ),
                             ),
                           ),

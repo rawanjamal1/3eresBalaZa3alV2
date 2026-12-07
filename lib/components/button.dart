@@ -7,10 +7,13 @@ class CustomButton extends StatefulWidget {
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+  final IconData? trailingIcon;
   final FocusNode? focusNode;
   final bool outlined;
   final bool fullWidth;
-  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? padding;
+  final double borderRadius;
+  final double elevation;
   final Color? disabledBackgroundColor;
   final Color? disabledForegroundColor;
   final TextStyle textStyle;
@@ -20,10 +23,13 @@ class CustomButton extends StatefulWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.trailingIcon,
     this.focusNode,
     this.outlined = false,
     this.fullWidth = false,
     this.padding = const EdgeInsets.all(16),
+    this.borderRadius = 18,
+    this.elevation = 3,
     this.disabledBackgroundColor,
     this.disabledForegroundColor,
     this.textStyle = AppTextStyles.button,
@@ -65,7 +71,7 @@ class _CustomButtonState extends State<CustomButton> {
     final colors = Theme.of(context).colorScheme;
 
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(widget.borderRadius),
     );
 
     final Widget button;
@@ -107,7 +113,7 @@ class _CustomButtonState extends State<CustomButton> {
               widget.disabledForegroundColor ??
               colors.onSurface.withValues(alpha: 0.38),
 
-          elevation: enabled ? 3 : 0,
+          elevation: enabled ? widget.elevation : 0,
           shadowColor: colors.primary.withValues(alpha: 0.25),
 
           shape: shape,
@@ -143,14 +149,17 @@ class _CustomButtonState extends State<CustomButton> {
   }
 
   Widget buttonContent() {
+    final trailingIcon = widget.trailingIcon;
     return Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: trailingIcon == null ? MainAxisSize.min : MainAxisSize.max,
+      mainAxisAlignment: trailingIcon == null
+          ? MainAxisAlignment.center
+          : MainAxisAlignment.spaceBetween,
 
       children: [
         if (widget.icon != null) ...[
           Icon(widget.icon),
-          const SizedBox(width: 8),
+          if (trailingIcon == null) const SizedBox(width: 8),
         ],
 
         Flexible(
@@ -160,6 +169,7 @@ class _CustomButtonState extends State<CustomButton> {
             textAlign: TextAlign.center,
           ),
         ),
+        if (trailingIcon != null) Icon(trailingIcon),
       ],
     );
   }

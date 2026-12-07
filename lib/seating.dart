@@ -91,6 +91,23 @@ class _SeatingState extends State<Seating> {
     });
   }
 
+  Future<void> exportPdf() async {
+    try {
+      await exportWeddingPdf(
+        guests: widget.guests,
+        seats: widget.seats,
+        guestsByTable: wedding.tables
+            .map((table) => table.guests.map((guest) => guest.name).toList())
+            .toList(),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      showMessage('ما زبط تحميل الملف، جرّب مرة تانية!');
+      debugPrint('$e');
+    }
+  }
+
   void focusGuestInput() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !guestPopupOpen) return;
@@ -739,47 +756,13 @@ class _SeatingState extends State<Seating> {
 
                             const SizedBox(height: 15),
 
-                            ElevatedButton.icon(
-                              onPressed: () async {
-                                try {
-                                  await exportWeddingPdf(
-                                    guests: widget.guests,
-                                    seats: widget.seats,
-
-                                    guestsByTable: wedding.tables
-                                        .map(
-                                          (table) => table.guests
-                                              .map((guest) => guest.name)
-                                              .toList(),
-                                        )
-                                        .toList(),
-                                  );
-                                } catch (e) {
-                                  if (!mounted) return;
-
-                                  showMessage(
-                                    'ما زبط تحميل الملف، جرّب مرة تانية!',
-                                  );
-
-                                  debugPrint('$e');
-                                }
-                              },
-
-                              icon: const Icon(Icons.picture_as_pdf_outlined),
-
-                              label: const Text(
-                                'Export PDF',
-                                style: AppTextStyles.button,
-                              ),
-
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: colors.primary,
-                                foregroundColor: colors.onPrimary,
-
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 25,
-                                  vertical: 16,
-                                ),
+                            CustomButton(
+                              label: 'Export PDF',
+                              icon: Icons.picture_as_pdf_outlined,
+                              onPressed: exportPdf,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 25,
+                                vertical: 16,
                               ),
                             ),
 
