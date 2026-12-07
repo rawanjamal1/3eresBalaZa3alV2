@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/guest.dart';
-import '../theme/colors.dart';
 import '../theme/styles.dart';
 import 'input.dart';
 import 'button.dart';
@@ -68,19 +67,23 @@ class _EditDialogState extends State<EditDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      backgroundColor: AppColors.surface,
+    final colors = Theme.of(context).colorScheme;
 
-      title: const Text(
+    return AlertDialog(
+      backgroundColor: colors.surface,
+
+      title: Text(
         'بدنا نعدّل شي؟',
         textAlign: TextAlign.center,
-        style: AppTextStyles.goldText,
+        style: AppTextStyles.goldText.copyWith(color: colors.primary),
       ),
 
       content: Directionality(
         textDirection: TextDirection.rtl,
+
         child: Form(
           key: formKey,
+
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -115,7 +118,10 @@ class _EditDialogState extends State<EditDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('إلغاء', style: AppTextStyles.goldText),
+          child: Text(
+            'إلغاء',
+            style: AppTextStyles.goldText.copyWith(color: colors.primary),
+          ),
         ),
 
         CustomButton(label: 'احفظ التعديل', onPressed: save),

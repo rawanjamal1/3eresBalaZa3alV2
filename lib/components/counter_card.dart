@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import '../theme/colors.dart';
 import '../theme/styles.dart';
 
 class CounterCard extends StatelessWidget {
   final String label;
   final int value;
-  final Color numberColor;
+  final Color? numberColor;
   final double? width;
   final double numberSize;
   final EdgeInsetsGeometry padding;
@@ -15,7 +14,7 @@ class CounterCard extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
-    this.numberColor = AppColors.gold,
+    this.numberColor,
     this.width = 100,
     this.numberSize = 25,
     this.padding = const EdgeInsets.all(12),
@@ -24,20 +23,29 @@ class CounterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Container(
       width: width,
       padding: padding,
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(15),
       ),
       child: Column(
         children: [
           Text(
             '$value',
-            style: TextStyle(color: numberColor, fontSize: numberSize),
+            style: TextStyle(
+              color: numberColor ?? colors.primary,
+              fontSize: numberSize,
+            ),
           ),
-          Text(label, textAlign: TextAlign.center, style: labelStyle),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: labelStyle.copyWith(color: colors.onSurfaceVariant),
+          ),
         ],
       ),
     );

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/colors.dart';
 import '../theme/styles.dart';
 
 class CustomButton extends StatelessWidget {
@@ -30,30 +29,45 @@ class CustomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     final Widget button;
 
     if (outlined) {
       button = OutlinedButton(
         focusNode: focusNode,
         onPressed: onPressed,
+
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.gold,
-          side: const BorderSide(color: AppColors.gold),
+          foregroundColor: colors.primary,
+          side: BorderSide(
+            color: onPressed == null ? colors.outlineVariant : colors.primary,
+          ),
           padding: padding,
         ),
+
         child: buttonContent(),
       );
     } else {
       button = ElevatedButton(
         focusNode: focusNode,
         onPressed: onPressed,
+
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.gold,
-          foregroundColor: AppColors.background,
-          disabledBackgroundColor: disabledBackgroundColor,
-          disabledForegroundColor: disabledForegroundColor,
+          backgroundColor: colors.primary,
+          foregroundColor: colors.onPrimary,
+
+          disabledBackgroundColor:
+              disabledBackgroundColor ??
+              colors.onSurface.withValues(alpha: 0.12),
+
+          disabledForegroundColor:
+              disabledForegroundColor ??
+              colors.onSurface.withValues(alpha: 0.38),
+
           padding: padding,
         ),
+
         child: buttonContent(),
       );
     }
@@ -67,6 +81,7 @@ class CustomButton extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (icon != null) ...[Icon(icon), const SizedBox(width: 8)],
+
         Flexible(
           child: Text(label, style: textStyle, textAlign: TextAlign.center),
         ),

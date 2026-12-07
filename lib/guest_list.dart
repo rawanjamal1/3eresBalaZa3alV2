@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'models/guest.dart';
 import 'models/wedding.dart';
 import 'seating.dart';
-import 'theme/colors.dart';
 import 'theme/styles.dart';
 import 'components/app_bar.dart';
 import 'components/input.dart';
@@ -100,97 +100,115 @@ class _GuestListState extends State<GuestList> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final results = filteredGuests;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: MyAppBar(text: 'لائحة المعازيم'),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 650),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Directionality(
-                textDirection: TextDirection.rtl,
-                child: Column(
-                  children: [
-                    const Text(
-                      'وين قاعد هالمعزوم؟',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'ElMessiri',
-                        fontSize: 30,
-                        color: AppColors.ivory,
+    return ThemeSwitchingArea(
+      child: Scaffold(
+        backgroundColor: theme.scaffoldBackgroundColor,
+
+        appBar: MyAppBar(text: 'لائحة المعازيم'),
+
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 650),
+
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+
+                  child: Column(
+                    children: [
+                      Text(
+                        'وين قاعد هالمعزوم؟',
+                        textAlign: TextAlign.center,
+
+                        style: TextStyle(
+                          fontFamily: 'ElMessiri',
+                          fontSize: 30,
+                          color: colors.onSurface,
+                        ),
                       ),
-                    ),
 
-                    const SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                    Row(
-                      children: [
-                        counter(
-                          'المعازيم الموزّعين',
-                          allGuests.length,
-                          AppColors.gold,
-                        ),
-                        const SizedBox(width: 12),
-                        counter(
-                          'نتائج البحث',
-                          results.length,
-                          AppColors.turquoise,
-                        ),
-                      ],
-                    ),
+                      Row(
+                        children: [
+                          counter(
+                            'المعازيم الموزّعين',
+                            allGuests.length,
+                            colors.primary,
+                          ),
 
-                    const SizedBox(height: 20),
+                          const SizedBox(width: 12),
 
-                    CustomInput(
-                      label: '',
-                      hint: 'فتّش عن اسم معزوم...',
-                      controller: searchController,
-                      icon: Icons.search,
-                      fillColor: AppColors.surface,
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: (value) {
-                        FocusScope.of(context).unfocus();
-                      },
-                      onChanged: (value) {
-                        setState(() {
-                          search = value;
-                        });
-                      },
-                      suffixIcon: search.isNotEmpty
-                          ? IconButton(
-                              onPressed: clearSearch,
-                              icon: const Icon(
-                                Icons.close,
-                                color: AppColors.gold,
+                          counter(
+                            'نتائج البحث',
+                            results.length,
+                            colors.secondary,
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      CustomInput(
+                        label: '',
+                        hint: 'فتّش عن اسم معزوم...',
+                        controller: searchController,
+                        icon: Icons.search,
+                        fillColor: colors.surface,
+
+                        textInputAction: TextInputAction.done,
+
+                        onSubmitted: (value) {
+                          FocusScope.of(context).unfocus();
+                        },
+
+                        onChanged: (value) {
+                          setState(() {
+                            search = value;
+                          });
+                        },
+
+                        suffixIcon: search.isNotEmpty
+                            ? IconButton(
+                                onPressed: clearSearch,
+
+                                icon: Icon(Icons.close, color: colors.primary),
+                              )
+                            : null,
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      Expanded(
+                        child: results.isEmpty
+                            ? Center(
+                                child: Text(
+                                  allGuests.isEmpty
+                                      ? 'بعد ما وزّعنا معازيم!'
+                                      : 'ما لقينا هالمعزوم!',
+
+                                  style: AppTextStyles.goldText.copyWith(
+                                    color: colors.primary,
+                                  ),
+                                ),
+                              )
+                            : ListView.builder(
+                                itemCount: results.length,
+
+                                itemBuilder: (context, index) {
+                                  return guestCard(results[index]);
+                                },
                               ),
-                            )
-                          : null,
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    Expanded(
-                      child: results.isEmpty
-                          ? Center(
-                              child: Text(
-                                allGuests.isEmpty
-                                    ? 'بعد ما وزّعنا معازيم!'
-                                    : 'ما لقينا هالمعزوم!',
-                                style: AppTextStyles.goldText,
-                              ),
-                            )
-                          : ListView.builder(
-                              itemCount: results.length,
-                              itemBuilder: (context, index) {
-                                return guestCard(results[index]);
-                              },
-                            ),
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

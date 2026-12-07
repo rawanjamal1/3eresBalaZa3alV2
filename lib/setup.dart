@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'models/wedding.dart';
-import 'theme/colors.dart';
 import 'theme/styles.dart';
 import 'components/app_bar.dart';
 import 'components/header.dart';
@@ -59,16 +59,22 @@ class _SetupState extends State<Setup> {
       label: label,
       icon: icon,
       controller: controller,
+
       focusNode: controller == seatsController ? seatsFocusNode : null,
+
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+
       focusedBorderWidth: 2,
+
       onChanged: (value) {
         setState(() {});
       },
+
       textInputAction: controller == guestsController
           ? TextInputAction.next
           : TextInputAction.done,
+
       onSubmitted: (value) {
         if (controller == guestsController) {
           seatsFocusNode.requestFocus();
@@ -83,117 +89,135 @@ class _SetupState extends State<Setup> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: MyAppBar(text: 'هندسة المعازيم'),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: SizedBox(
-              width: 450,
-              child: Directionality(
-                textDirection: TextDirection.rtl,
-                child: Column(
-                  children: [
-                    const Icon(
-                      Icons.assignment_outlined,
-                      size: 65,
-                      color: AppColors.gold,
-                    ),
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
-                    const SizedBox(height: 20),
+    return ThemeSwitchingArea(
+      child: Scaffold(
+        backgroundColor: theme.scaffoldBackgroundColor,
 
-                    const Header(
-                      title: 'خلّينا نحسبها صح!',
-                      subtitle: 'أول خطوة لعرس بلا مشاكل.',
-                      titleStyle: AppTextStyles.setupTitle,
-                      subtitleStyle: AppTextStyles.setupSubtitle,
-                    ),
+        appBar: MyAppBar(text: 'هندسة المعازيم'),
 
-                    const SizedBox(height: 30),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
 
-                    Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(25),
-                        border: Border.all(color: AppColors.gold),
+              child: SizedBox(
+                width: 450,
+
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.assignment_outlined,
+                        size: 65,
+                        color: colors.primary,
                       ),
-                      child: Column(
-                        children: [
-                          numberInput(
-                            'قديه عدد يلي رح يشرّفونا؟',
-                            Icons.people_outline,
-                            guestsController,
-                          ),
 
-                          const SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                          numberInput(
-                            'كم كرسي بكل طاولة؟',
-                            Icons.chair_outlined,
-                            seatsController,
-                          ),
+                      const Header(
+                        title: 'خلّينا نحسبها صح!',
+                        subtitle: 'أول خطوة لعرس بلا مشاكل.',
+                        titleStyle: AppTextStyles.setupTitle,
+                        subtitleStyle: AppTextStyles.setupSubtitle,
+                      ),
 
-                          const SizedBox(height: 25),
+                      const SizedBox(height: 30),
 
-                          const Text(
-                            'عدد الطاولات المطلوبة',
-                            style: TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 16,
+                      Container(
+                        padding: const EdgeInsets.all(24),
+
+                        decoration: BoxDecoration(
+                          color: colors.surface,
+
+                          borderRadius: BorderRadius.circular(25),
+
+                          border: Border.all(color: colors.primary),
+                        ),
+
+                        child: Column(
+                          children: [
+                            numberInput(
+                              'قديه عدد يلي رح يشرّفونا؟',
+                              Icons.people_outline,
+                              guestsController,
                             ),
-                          ),
 
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 180),
-                            transitionBuilder: (child, animation) {
-                              return ScaleTransition(
-                                scale: animation,
-                                child: child,
-                              );
-                            },
-                            child: Text(
-                              isValid ? '$tables' : '—',
-                              key: ValueKey(tables),
-                              style: const TextStyle(
-                                fontSize: 38,
-                                color: AppColors.gold,
+                            const SizedBox(height: 20),
+
+                            numberInput(
+                              'كم كرسي بكل طاولة؟',
+                              Icons.chair_outlined,
+                              seatsController,
+                            ),
+
+                            const SizedBox(height: 25),
+
+                            Text(
+                              'عدد الطاولات المطلوبة',
+                              style: TextStyle(
+                                color: colors.onSurfaceVariant,
+                                fontSize: 16,
                               ),
                             ),
-                          ),
 
-                          const SizedBox(height: 20),
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 180),
 
-                          CustomButton(
-                            label: 'وزّع قبل ما يزعلوا',
-                            focusNode: buttonFocusNode,
-                            fullWidth: true,
-                            padding: const EdgeInsets.all(18),
-                            disabledBackgroundColor: AppColors.disabledGold,
-                            disabledForegroundColor: AppColors.ivory,
-                            textStyle: AppTextStyles.button.copyWith(
-                              fontSize: 16,
+                              transitionBuilder: (child, animation) {
+                                return ScaleTransition(
+                                  scale: animation,
+                                  child: child,
+                                );
+                              },
+
+                              child: Text(
+                                isValid ? '$tables' : '—',
+                                key: ValueKey(tables),
+
+                                style: TextStyle(
+                                  fontSize: 38,
+                                  color: colors.primary,
+                                ),
+                              ),
                             ),
-                            onPressed: isValid
-                                ? () {
-                                    FocusScope.of(context).unfocus();
 
-                                    Navigator.pop(
-                                      context,
-                                      Wedding(
-                                        totalGuests: guests,
-                                        seatsPerTable: seats,
-                                      ),
-                                    );
-                                  }
-                                : null,
-                          ),
-                        ],
+                            const SizedBox(height: 20),
+
+                            CustomButton(
+                              label: 'وزّع قبل ما يزعلوا',
+                              focusNode: buttonFocusNode,
+                              fullWidth: true,
+
+                              padding: const EdgeInsets.all(18),
+
+                              textStyle: AppTextStyles.button.copyWith(
+                                fontSize: 16,
+                              ),
+
+                              onPressed: isValid
+                                  ? () {
+                                      FocusScope.of(context).unfocus();
+
+                                      Navigator.pop(
+                                        context,
+                                        Wedding(
+                                          totalGuests: guests,
+                                          seatsPerTable: seats,
+                                        ),
+                                      );
+                                    }
+                                  : null,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

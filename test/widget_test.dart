@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 
-import '../lib/dashboard.dart';
-import '../lib/setup.dart';
-import '../lib/seating.dart';
-import '../lib/guest_list.dart';
-import '../lib/models/wedding.dart';
-import '../lib/components/edit_dialog.dart';
-import '../lib/components/table_card.dart';
+import 'package:eres_bala_zaal/dashboard.dart';
+import 'package:eres_bala_zaal/setup.dart';
+import 'package:eres_bala_zaal/seating.dart';
+import 'package:eres_bala_zaal/guest_list.dart';
+import 'package:eres_bala_zaal/models/wedding.dart';
+import 'package:eres_bala_zaal/components/edit_dialog.dart';
+import 'package:eres_bala_zaal/components/table_card.dart';
+import 'package:eres_bala_zaal/theme/app_theme.dart';
 
 void main() {
   late Wedding wedding;
@@ -23,7 +25,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(MaterialApp(home: page));
+    await tester.pumpWidget(
+      ThemeProvider(
+        initTheme: AppTheme.light,
+        builder: (context, theme) {
+          return MaterialApp(theme: theme, home: page);
+        },
+      ),
+    );
 
     await tester.pumpAndSettle();
   }
@@ -166,6 +175,7 @@ void main() {
 
   testWidgets('07 - Search guests by name', (tester) async {
     addSampleGuest();
+
     addSampleGuest(firstName: 'Sara', lastName: 'Omar');
 
     await openScreen(tester, GuestList(wedding: wedding));

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import '../lib/models/wedding.dart';
+import 'package:eres_bala_zaal/models/wedding.dart';
 
 void main() {
   late Wedding wedding;

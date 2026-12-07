@@ -20,7 +20,7 @@ class TableCard extends StatelessWidget {
     required this.onTap,
   });
 
-  Widget chair(int index, int count) {
+  Widget chair(int index, int count, ColorScheme colors, bool isDark) {
     final angle = (2 * math.pi * index / count) - math.pi / 2;
 
     final x = 78 + 65 * math.cos(angle);
@@ -36,7 +36,11 @@ class TableCard extends StatelessWidget {
           width: 16,
           height: 12,
           decoration: BoxDecoration(
-            color: index < occupied ? AppColors.turquoise : AppColors.silver,
+            color: index < occupied
+                ? colors.secondary
+                : isDark
+                ? const Color(0xFF665F72)
+                : AppColors.silver,
             borderRadius: BorderRadius.circular(4),
           ),
         ),
@@ -46,7 +50,17 @@ class TableCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     final visibleSeats = math.min(seats, 32);
+
+    final selectedColor = isDark
+        ? const Color(0xFF514354)
+        : AppColors.selectedTable;
+
+    final normalColor = isDark ? colors.surface : AppColors.normalTable;
 
     return GestureDetector(
       onTap: onTap,
@@ -54,15 +68,15 @@ class TableCard extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: selected ? AppColors.selectedTable : AppColors.normalTable,
+          color: selected ? selectedColor : normalColor,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
-            color: selected ? AppColors.gold : AppColors.border,
+            color: selected ? colors.primary : colors.outlineVariant,
             width: selected ? 2 : 1,
           ),
           boxShadow: [
             if (selected)
-              BoxShadow(color: AppColors.gold.withAlpha(70), blurRadius: 8),
+              BoxShadow(color: colors.primary.withAlpha(70), blurRadius: 8),
           ],
         ),
         child: Column(
@@ -78,30 +92,30 @@ class TableCard extends StatelessWidget {
                       alignment: Alignment.center,
                       children: [
                         for (int i = 0; i < visibleSeats; i++)
-                          chair(i, visibleSeats),
+                          chair(i, visibleSeats, colors, isDark),
 
                         Container(
                           width: 96,
                           height: 96,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: AppColors.background,
-                            border: Border.all(color: AppColors.gold),
+                            color: theme.scaffoldBackgroundColor,
+                            border: Border.all(color: colors.primary),
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
                                 isVip ? 'VIP $number' : 'طاولة $number',
-                                style: const TextStyle(
-                                  color: AppColors.ivory,
+                                style: TextStyle(
+                                  color: colors.onSurface,
                                   fontSize: 14,
                                 ),
                               ),
                               Text(
                                 '$occupied/$seats',
-                                style: const TextStyle(
-                                  color: AppColors.gold,
+                                style: TextStyle(
+                                  color: colors.primary,
                                   fontSize: 13,
                                 ),
                               ),
@@ -118,13 +132,13 @@ class TableCard extends StatelessWidget {
             if (seats > 32)
               Text(
                 'عرض 32 من $seats كرسي',
-                style: const TextStyle(color: AppColors.muted, fontSize: 10),
+                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10),
               ),
 
             Text(
               selected ? 'الطاولة المختارة' : 'اختار الطاولة',
               style: TextStyle(
-                color: selected ? AppColors.gold : AppColors.muted,
+                color: selected ? colors.primary : colors.onSurfaceVariant,
                 fontSize: 11,
               ),
             ),

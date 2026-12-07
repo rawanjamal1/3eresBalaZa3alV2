@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:animated_theme_switcher/animated_theme_switcher.dart';
 import 'components/table_card.dart';
 import 'components/pdf_export.dart';
 import 'models/guest.dart';
 import 'models/wedding.dart';
 import 'components/input.dart';
-import 'theme/colors.dart';
 import 'components/app_bar.dart';
 import 'theme/styles.dart';
 import 'components/counter_card.dart';
@@ -65,6 +65,10 @@ class _SeatingState extends State<Seating> {
     guestFocusNode.dispose();
     super.dispose();
   }
+
+  ColorScheme get colors => Theme.of(context).colorScheme;
+
+  Color get background => Theme.of(context).scaffoldBackgroundColor;
 
   int get totalSeated => wedding.totalSeated;
 
@@ -171,6 +175,7 @@ class _SeatingState extends State<Seating> {
 
   Future<void> removeGuest(int index) async {
     final currentTable = wedding.tables[selectedTable - 1];
+
     final currentGuests = currentTable.guests;
     final name = currentGuests[index].name;
 
@@ -178,23 +183,30 @@ class _SeatingState extends State<Seating> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: AppColors.surface,
-          title: const Text(
+          backgroundColor: colors.surface,
+
+          title: Text(
             'متأكّد بدك تشيل المعزوم؟',
             textDirection: TextDirection.rtl,
-            style: AppTextStyles.goldText,
+            style: AppTextStyles.goldText.copyWith(color: colors.primary),
           ),
-          content: Text(name, style: AppTextStyles.body),
+
+          content: Text(
+            name,
+            style: AppTextStyles.body.copyWith(color: colors.onSurface),
+          ),
+
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
               child: const Text('تراجع'),
             ),
+
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text(
+              child: Text(
                 'إلغاء حجز الكرسي',
-                style: TextStyle(color: AppColors.danger),
+                style: TextStyle(color: colors.error),
               ),
             ),
           ],
@@ -226,23 +238,26 @@ class _SeatingState extends State<Seating> {
       context: context,
       builder: (context) {
         return SimpleDialog(
-          backgroundColor: AppColors.surface,
-          title: const Text(
+          backgroundColor: colors.surface,
+
+          title: Text(
             'بدنا نغيّرله مطرح؟',
             textDirection: TextDirection.rtl,
-            style: AppTextStyles.goldText,
+            style: AppTextStyles.goldText.copyWith(color: colors.primary),
           ),
+
           children: [
             for (final table in availableTables)
               SimpleDialogOption(
                 onPressed: () {
                   Navigator.pop(context, table);
                 },
+
                 child: Text(
                   'طاولة ${table + 1} — '
                   '${wedding.tables[table].occupied}/${wedding.tables[table].capacity}',
                   textDirection: TextDirection.rtl,
-                  style: AppTextStyles.body,
+                  style: AppTextStyles.body.copyWith(color: colors.onSurface),
                 ),
               ),
           ],
@@ -274,6 +289,7 @@ class _SeatingState extends State<Seating> {
 
   Widget guestPanel() {
     final currentTable = wedding.tables[selectedTable - 1];
+
     final currentGuests = currentTable.guests;
 
     return Center(
@@ -281,31 +297,42 @@ class _SeatingState extends State<Seating> {
         width: 450,
         margin: const EdgeInsets.only(top: 20),
         padding: const EdgeInsets.all(20),
+
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.gold),
+          border: Border.all(color: colors.primary),
         ),
+
         child: Column(
           children: [
             SwitchListTile(
-              title: const Text('طاولة VIP', style: AppTextStyles.goldText),
-              secondary: const Icon(
-                Icons.workspace_premium_outlined,
-                color: AppColors.gold,
+              title: Text(
+                'طاولة VIP',
+                style: AppTextStyles.goldText.copyWith(color: colors.primary),
               ),
-              activeColor: AppColors.gold,
+
+              secondary: Icon(
+                Icons.workspace_premium_outlined,
+                color: colors.primary,
+              ),
+
+              activeThumbColor: colors.primary,
+
               value: currentTable.isVip,
+
               onChanged: (value) {
                 setState(() {
                   currentTable.isVip = value;
                 });
               },
             ),
+
             Text(
               'معازيم الطاولة $selectedTable',
-              style: AppTextStyles.sectionTitle,
+              style: AppTextStyles.sectionTitle.copyWith(color: colors.primary),
             ),
+
             const SizedBox(height: 15),
 
             CustomInput(
@@ -314,6 +341,7 @@ class _SeatingState extends State<Seating> {
               focusNode: guestFocusNode,
               requiredField: true,
               icon: Icons.person_outline,
+
               onSubmitted: (value) {
                 lastNameFocusNode.requestFocus();
               },
@@ -327,6 +355,7 @@ class _SeatingState extends State<Seating> {
               focusNode: lastNameFocusNode,
               requiredField: true,
               icon: Icons.person_outline,
+
               onSubmitted: (value) {
                 groupFocusNode.requestFocus();
               },
@@ -340,6 +369,7 @@ class _SeatingState extends State<Seating> {
               focusNode: groupFocusNode,
               icon: Icons.groups_outlined,
               textInputAction: TextInputAction.done,
+
               onSubmitted: (value) {
                 bookingFocusNode.requestFocus();
               },
@@ -362,29 +392,36 @@ class _SeatingState extends State<Seating> {
               outlined: true,
               fullWidth: true,
               padding: const EdgeInsets.all(15),
+
               onPressed: () {
                 addGuest(smart: true);
               },
             ),
+
             if (currentGuests.isEmpty)
-              const Text(
+              Text(
                 'بعد ما حدا قعد عهالطاولة.',
-                style: AppTextStyles.mutedText,
+                style: AppTextStyles.mutedText.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
               ),
 
             for (int i = 0; i < currentGuests.length; i++)
               GuestCard(
                 guest: currentGuests[i],
+
                 onEdit: () {
                   editGuest(currentGuests[i]);
                 },
+
                 onMove: () {
                   moveGuest(i);
                 },
+
                 onDelete: () {
                   removeGuest(i);
                 },
-              ), // Card
+              ),
           ],
         ),
       ),
@@ -400,30 +437,40 @@ class _SeatingState extends State<Seating> {
             dismissible: true,
             onDismiss: closeGuestPopup,
           ),
+
           Center(
             child: Material(
               type: MaterialType.transparency,
+
               child: Directionality(
                 textDirection: TextDirection.rtl,
+
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
+
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(16),
+
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
+
                       children: [
                         Align(
                           alignment: Alignment.centerLeft,
+
                           child: IconButton(
                             onPressed: closeGuestPopup,
-                            icon: const Icon(
+
+                            icon: Icon(
                               Icons.close,
-                              color: AppColors.gold,
+                              color: colors.primary,
                               size: 28,
                             ),
+
                             tooltip: 'إغلاق',
                           ),
                         ),
+
                         guestPanel(),
                       ],
                     ),
@@ -442,19 +489,26 @@ class _SeatingState extends State<Seating> {
       child: Container(
         width: 450,
         padding: const EdgeInsets.all(18),
+
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(20),
         ),
+
         child: Column(
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
               children: [
-                const Text('قديش خلّصنا؟', style: AppTextStyles.body),
+                Text(
+                  'قديش خلّصنا؟',
+                  style: AppTextStyles.body.copyWith(color: colors.onSurface),
+                ),
+
                 Text(
                   '${(progress * 100).round()}%',
-                  style: const TextStyle(color: AppColors.gold, fontSize: 22),
+                  style: TextStyle(color: colors.primary, fontSize: 22),
                 ),
               ],
             ),
@@ -463,11 +517,12 @@ class _SeatingState extends State<Seating> {
 
             ClipRRect(
               borderRadius: BorderRadius.circular(20),
+
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 12,
-                backgroundColor: AppColors.background,
-                color: AppColors.turquoise,
+                backgroundColor: background,
+                color: colors.secondary,
               ),
             ),
 
@@ -479,8 +534,10 @@ class _SeatingState extends State<Seating> {
                   : totalSeated == 0
                   ? 'يلا نبلّش قبل ما يزعلوا!'
                   : 'شوي شوي ومنخلّص بلا زعل! 😂',
+
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.gold, fontSize: 13),
+
+              style: TextStyle(color: colors.primary, fontSize: 13),
             ),
           ],
         ),
@@ -503,11 +560,14 @@ class _SeatingState extends State<Seating> {
 
         return SliverFixedExtentList(
           itemExtent: 202,
+
           delegate: SliverChildBuilderDelegate((context, row) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
+
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
+
                 children: [
                   for (
                     int index = row * columns;
@@ -516,15 +576,21 @@ class _SeatingState extends State<Seating> {
                   )
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6),
+
                       child: SizedBox(
                         width: cardWidth,
                         height: 190,
+
                         child: TableCard(
                           number: index + 1,
                           seats: widget.seats,
+
                           occupied: wedding.tables[index].occupied,
+
                           isVip: wedding.tables[index].isVip,
+
                           selected: selectedTable == index + 1,
+
                           onTap: () {
                             if (selectedTable != index + 1) {
                               guestController.clear();
@@ -552,139 +618,169 @@ class _SeatingState extends State<Seating> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return ThemeSwitchingArea(
+      child: Scaffold(
+        backgroundColor: background,
 
-      body: SafeArea(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Directionality(
-              textDirection: TextDirection.rtl,
-              child: CustomScrollView(
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                    sliver: SliverToBoxAdapter(
-                      child: Column(
-                        children: [
-                          Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: MyAppBar(text: 'قاعة العرس', primary: false),
-                          ),
+        body: SafeArea(
+          child: Stack(
+            fit: StackFit.expand,
 
-                          const SizedBox(height: 15),
-                          const Header(
-                            title: 'كل واحد إلو مطرح!',
-                            subtitle: 'اختار طاولة وبلّش وزّع المعازيم',
-                          ),
+            children: [
+              Directionality(
+                textDirection: TextDirection.rtl,
 
-                          const SizedBox(height: 20),
+                child: CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
 
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: 10,
-                            runSpacing: 10,
-                            children: [
-                              CounterCard(
-                                label: 'كل المعازيم',
-                                value: widget.guests,
-                              ),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          children: [
+                            Directionality(
+                              textDirection: TextDirection.ltr,
 
-                              CounterCard(
-                                label: 'صار عندن مطرح',
-                                value: totalSeated,
-                                numberColor: AppColors.turquoise,
-                              ),
-
-                              CounterCard(
-                                label: 'بعدن ناطرين',
-                                value: remaining,
-                                numberColor: AppColors.ivory,
-                              ),
-                            ],
-                          ),
-
-                          const SizedBox(height: 20),
-                          Text(
-                            '${wedding.tableCount} طاولات • ${widget.seats} كراسي بكل طاولة',
-                            style: const TextStyle(
-                              color: AppColors.gold,
-                              fontSize: 14,
-                            ),
-                          ),
-
-                          const SizedBox(height: 15),
-
-                          progressBar(),
-                          const SizedBox(height: 10),
-
-                          TextButton.icon(
-                            onPressed: wedding.canUndo ? undoLastAction : null,
-                            icon: const Icon(Icons.undo),
-                            label: const Text('تراجع عن آخر تعديل'),
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppColors.gold,
-                              disabledForegroundColor: AppColors.border,
-                            ),
-                          ),
-                          const SizedBox(height: 15),
-
-                          ElevatedButton.icon(
-                            onPressed: () async {
-                              try {
-                                await exportWeddingPdf(
-                                  guests: widget.guests,
-                                  seats: widget.seats,
-                                  guestsByTable: wedding.tables
-                                      .map(
-                                        (table) => table.guests
-                                            .map((guest) => guest.name)
-                                            .toList(),
-                                      )
-                                      .toList(),
-                                );
-                              } catch (e) {
-                                if (!mounted) return;
-                                showMessage(
-                                  'ما زبط تحميل الملف، جرّب مرة تانية!',
-                                );
-                                debugPrint('$e');
-                              }
-                            },
-                            icon: const Icon(Icons.picture_as_pdf_outlined),
-                            label: const Text(
-                              'Export PDF',
-                              style: AppTextStyles.button,
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.gold,
-                              foregroundColor: AppColors.background,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 25,
-                                vertical: 16,
+                              child: MyAppBar(
+                                text: 'قاعة العرس',
+                                primary: false,
                               ),
                             ),
-                          ),
 
-                          const SizedBox(height: 25),
-                        ],
+                            const SizedBox(height: 15),
+
+                            const Header(
+                              title: 'كل واحد إلو مطرح!',
+                              subtitle: 'اختار طاولة وبلّش وزّع المعازيم',
+                            ),
+
+                            const SizedBox(height: 20),
+
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 10,
+                              runSpacing: 10,
+
+                              children: [
+                                CounterCard(
+                                  label: 'كل المعازيم',
+                                  value: widget.guests,
+                                ),
+
+                                CounterCard(
+                                  label: 'صار عندن مطرح',
+                                  value: totalSeated,
+                                  numberColor: colors.secondary,
+                                ),
+
+                                CounterCard(
+                                  label: 'بعدن ناطرين',
+                                  value: remaining,
+                                  numberColor: colors.onSurface,
+                                ),
+                              ],
+                            ),
+
+                            const SizedBox(height: 20),
+
+                            Text(
+                              '${wedding.tableCount} طاولات • '
+                              '${widget.seats} كراسي بكل طاولة',
+
+                              style: TextStyle(
+                                color: colors.primary,
+                                fontSize: 14,
+                              ),
+                            ),
+
+                            const SizedBox(height: 15),
+
+                            progressBar(),
+
+                            const SizedBox(height: 10),
+
+                            TextButton.icon(
+                              onPressed: wedding.canUndo
+                                  ? undoLastAction
+                                  : null,
+
+                              icon: const Icon(Icons.undo),
+
+                              label: const Text('تراجع عن آخر تعديل'),
+
+                              style: TextButton.styleFrom(
+                                foregroundColor: colors.primary,
+
+                                disabledForegroundColor: colors.outlineVariant,
+                              ),
+                            ),
+
+                            const SizedBox(height: 15),
+
+                            ElevatedButton.icon(
+                              onPressed: () async {
+                                try {
+                                  await exportWeddingPdf(
+                                    guests: widget.guests,
+                                    seats: widget.seats,
+
+                                    guestsByTable: wedding.tables
+                                        .map(
+                                          (table) => table.guests
+                                              .map((guest) => guest.name)
+                                              .toList(),
+                                        )
+                                        .toList(),
+                                  );
+                                } catch (e) {
+                                  if (!mounted) return;
+
+                                  showMessage(
+                                    'ما زبط تحميل الملف، جرّب مرة تانية!',
+                                  );
+
+                                  debugPrint('$e');
+                                }
+                              },
+
+                              icon: const Icon(Icons.picture_as_pdf_outlined),
+
+                              label: const Text(
+                                'Export PDF',
+                                style: AppTextStyles.button,
+                              ),
+
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: colors.primary,
+                                foregroundColor: colors.onPrimary,
+
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 25,
+                                  vertical: 16,
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 25),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
 
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    sliver: tablesGrid(),
-                  ),
-                ],
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+
+                      sliver: tablesGrid(),
+                    ),
+                  ],
+                ),
               ),
-            ), // SingleChildScrollView
 
-            if (guestPopupOpen) guestPopup(),
-          ],
-        ), // Stack
-      ), // SafeArea
-    ); // Scaffold// Scaffold
+              if (guestPopupOpen) guestPopup(),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

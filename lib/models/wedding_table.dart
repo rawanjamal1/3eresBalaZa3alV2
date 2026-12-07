@@ -8,7 +8,7 @@ class WeddingTable {
 
   WeddingTable({required this.number, required this.capacity});
 
-  int get occupied => guests.length;
+  int get   occupied => guests.length;
 
   int get remaining => capacity - occupied;
 

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/guest.dart';
-import '../theme/colors.dart';
 import '../theme/styles.dart';
 
 class GuestCard extends StatelessWidget {
@@ -30,8 +29,11 @@ class GuestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Card(
-      color: isDirectory ? AppColors.surface : AppColors.background,
+      color: isDirectory ? colors.surface : theme.scaffoldBackgroundColor,
 
       shape: isDirectory
           ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))
@@ -42,17 +44,20 @@ class GuestCard extends StatelessWidget {
 
         leading: Icon(
           isDirectory ? Icons.person_outline : Icons.person,
-          color: AppColors.turquoise,
+          color: colors.secondary,
         ),
 
-        title: Text(guest.name, style: AppTextStyles.body),
+        title: Text(
+          guest.name,
+          style: AppTextStyles.body.copyWith(color: colors.onSurface),
+        ),
 
         subtitle: isDirectory
             ? Text(
                 guest.group.isEmpty
                     ? 'طاولة رقم ${guest.tableNumber}'
                     : 'طاولة رقم ${guest.tableNumber} • ${guest.group}',
-                style: AppTextStyles.goldText,
+                style: AppTextStyles.goldText.copyWith(color: colors.primary),
               )
             : null,
 
@@ -60,33 +65,26 @@ class GuestCard extends StatelessWidget {
             ? IconButton(
                 onPressed: onOpenTable,
                 tooltip: 'دلّني عالمطرح',
-                icon: const Icon(
-                  Icons.event_seat_outlined,
-                  color: AppColors.gold,
-                ),
+                icon: Icon(Icons.event_seat_outlined, color: colors.primary),
               )
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
                     onPressed: onEdit,
-                    icon: const Icon(
-                      Icons.edit_outlined,
-                      color: AppColors.gold,
-                    ),
+                    icon: Icon(Icons.edit_outlined, color: colors.primary),
                     tooltip: 'تعديل المعزوم',
                   ),
+
                   IconButton(
                     onPressed: onMove,
-                    icon: const Icon(Icons.swap_horiz, color: AppColors.gold),
+                    icon: Icon(Icons.swap_horiz, color: colors.primary),
                     tooltip: 'نقل المعزوم',
                   ),
+
                   IconButton(
                     onPressed: onDelete,
-                    icon: const Icon(
-                      Icons.delete_outline,
-                      color: AppColors.danger,
-                    ),
+                    icon: Icon(Icons.delete_outline, color: colors.error),
                     tooltip: 'حذف المعزوم',
                   ),
                 ],

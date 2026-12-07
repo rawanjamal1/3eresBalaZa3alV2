@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../theme/colors.dart';
-import '../theme/styles.dart';
 
 class CustomInput extends StatelessWidget {
   final String label;
@@ -9,7 +7,7 @@ class CustomInput extends StatelessWidget {
   final bool requiredField;
   final String? hint;
   final Widget? suffixIcon;
-  final Color fillColor;
+  final Color? fillColor;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
@@ -26,13 +24,12 @@ class CustomInput extends StatelessWidget {
     this.requiredField = false,
     this.hint,
     this.suffixIcon,
-    this.fillColor = AppColors.background,
+    this.fillColor,
     this.keyboardType,
     this.inputFormatters,
     this.onChanged,
     this.focusedBorderWidth = 1,
     this.focusNode,
-
     this.icon,
     this.textInputAction = TextInputAction.next,
     this.onSubmitted,
@@ -40,6 +37,9 @@ class CustomInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return TextFormField(
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
@@ -57,27 +57,48 @@ class CustomInput extends StatelessWidget {
         return null;
       },
 
-      style: AppTextStyles.body,
+      style: TextStyle(color: colors.onSurface),
 
       decoration: InputDecoration(
-        prefixIcon: icon == null ? null : Icon(icon, color: AppColors.gold),
+        prefixIcon: icon == null ? null : Icon(icon, color: colors.primary),
+
         labelText: label.isEmpty ? null : label,
         hintText: hint,
-        hintStyle: const TextStyle(color: AppColors.silver),
+
+        hintStyle: TextStyle(color: colors.onSurfaceVariant),
+
         suffixIcon: suffixIcon,
-        labelStyle: AppTextStyles.goldText,
+
+        labelStyle: TextStyle(color: colors.onSurfaceVariant),
+
+        floatingLabelStyle: TextStyle(color: colors.primary),
+
         filled: true,
-        fillColor: fillColor,
+
+        fillColor: fillColor ?? theme.scaffoldBackgroundColor,
 
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: colors.outlineVariant),
         ),
 
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
           borderSide: BorderSide(
-            color: AppColors.gold,
+            color: colors.primary,
+            width: focusedBorderWidth,
+          ),
+        ),
+
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide(color: colors.error),
+        ),
+
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide(
+            color: colors.error,
             width: focusedBorderWidth,
           ),
         ),
