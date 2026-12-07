@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../theme/styles.dart';
 
-class CustomButton extends StatelessWidget {
+class CustomButton extends StatefulWidget {
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
@@ -28,62 +29,129 @@ class CustomButton extends StatelessWidget {
   });
 
   @override
+  State<CustomButton> createState() => _CustomButtonState();
+}
+
+class _CustomButtonState extends State<CustomButton> {
+  bool pressed = false;
+
+  bool get enabled => widget.onPressed != null;
+
+  void updatePressed(bool value) {
+    if (pressed == value) return;
+
+    setState(() {
+      pressed = value;
+    });
+  }
+
+  void handlePress() {
+    if (!enabled) return;
+
+    HapticFeedback.lightImpact();
+
+    widget.onPressed?.call();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+    );
+
     final Widget button;
 
-    if (outlined) {
+    if (widget.outlined) {
       button = OutlinedButton(
-        focusNode: focusNode,
-        onPressed: onPressed,
+        focusNode: widget.focusNode,
+        onPressed: enabled ? handlePress : null,
 
         style: OutlinedButton.styleFrom(
           foregroundColor: colors.primary,
+
           side: BorderSide(
-            color: onPressed == null ? colors.outlineVariant : colors.primary,
+            color: enabled ? colors.primary : colors.outlineVariant,
+            width: 1.5,
           ),
-          padding: padding,
+
+          shape: shape,
+          minimumSize: const Size(0, 48),
+          padding: widget.padding,
         ),
 
         child: buttonContent(),
       );
     } else {
       button = ElevatedButton(
-        focusNode: focusNode,
-        onPressed: onPressed,
+        focusNode: widget.focusNode,
+        onPressed: enabled ? handlePress : null,
 
         style: ElevatedButton.styleFrom(
           backgroundColor: colors.primary,
           foregroundColor: colors.onPrimary,
 
           disabledBackgroundColor:
-              disabledBackgroundColor ??
+              widget.disabledBackgroundColor ??
               colors.onSurface.withValues(alpha: 0.12),
 
           disabledForegroundColor:
-              disabledForegroundColor ??
+              widget.disabledForegroundColor ??
               colors.onSurface.withValues(alpha: 0.38),
 
-          padding: padding,
+          elevation: enabled ? 3 : 0,
+          shadowColor: colors.primary.withValues(alpha: 0.25),
+
+          shape: shape,
+          minimumSize: const Size(0, 48),
+          padding: widget.padding,
         ),
 
         child: buttonContent(),
       );
     }
 
-    return SizedBox(width: fullWidth ? double.infinity : null, child: button);
+    return Listener(
+      onPointerDown: enabled ? (_) => updatePressed(true) : null,
+
+      onPointerUp: (_) => updatePressed(false),
+
+      onPointerCancel: (_) => updatePressed(false),
+
+      child: AnimatedScale(
+        scale: enabled && pressed ? 0.96 : 1.0,
+
+        duration: const Duration(milliseconds: 120),
+
+        curve: Curves.easeOut,
+
+        child: SizedBox(
+          width: widget.fullWidth ? double.infinity : null,
+
+          child: button,
+        ),
+      ),
+    );
   }
 
   Widget buttonContent() {
     return Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
+
       children: [
-        if (icon != null) ...[Icon(icon), const SizedBox(width: 8)],
+        if (widget.icon != null) ...[
+          Icon(widget.icon),
+          const SizedBox(width: 8),
+        ],
 
         Flexible(
-          child: Text(label, style: textStyle, textAlign: TextAlign.center),
+          child: Text(
+            widget.label,
+            style: widget.textStyle,
+            textAlign: TextAlign.center,
+          ),
         ),
       ],
     );
