@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 class Category extends StatelessWidget {
   final String number;
   final String title;
+  final Widget? leadCard;
   final List<Widget> cards;
 
   const Category({
     super.key,
     required this.number,
     required this.title,
+    this.leadCard,
     required this.cards,
   });
 
@@ -17,6 +19,7 @@ class Category extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
@@ -28,34 +31,25 @@ class Category extends StatelessWidget {
                 color: colors.primary,
               ),
             ),
-            const SizedBox(width: 15),
+            const SizedBox(width: 10),
             Expanded(child: Divider(color: colors.outlineVariant)),
-            const SizedBox(width: 15),
-            Text(number, style: TextStyle(color: colors.primary)),
+            const SizedBox(width: 10),
+            Text(number, style: TextStyle(color: colors.onSurfaceVariant)),
           ],
         ),
         const SizedBox(height: 12),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 550
-                ? cards.length
-                : constraints.maxWidth >= 280
-                ? 2
-                : 1;
-
-            return GridView.count(
-              crossAxisCount: columns,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              childAspectRatio:
-                  ((constraints.maxWidth - (columns - 1) * 10) / columns) / 145,
-              children: cards,
-            );
-          },
+        if (leadCard != null) ...[leadCard!, const SizedBox(height: 10)],
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (int index = 0; index < cards.length; index++) ...[
+                if (index > 0) const SizedBox(width: 10),
+                Expanded(child: cards[index]),
+              ],
+            ],
+          ),
         ),
-        const SizedBox(height: 16),
       ],
     );
   }

@@ -4,16 +4,21 @@ import 'setup.dart';
 import 'models/wedding.dart';
 import 'seating.dart';
 import 'guest_list.dart';
-import 'components/header.dart';
 import 'components/app_bar.dart';
+import 'components/dashboard_hero.dart';
 import 'components/feature.dart';
 import 'components/category.dart';
 import 'components/theme_switch.dart';
-import 'theme/styles.dart';
+import 'theme/colors.dart';
 import 'components/route.dart';
 
 class Dashboard extends StatefulWidget {
-  const Dashboard({super.key});
+  final Widget mascot;
+
+  const Dashboard({
+    super.key,
+    this.mascot = const Icon(Icons.favorite_border_rounded),
+  });
 
   @override
   State<Dashboard> createState() => _DashboardState();
@@ -36,10 +41,10 @@ class _DashboardState extends State<Dashboard> {
       });
     }
 
-    openPage(context, Seating(wedding: wedding!));
+    await openPage(Seating(wedding: wedding!));
   }
 
-  void openGuestList() {
+  Future<void> openGuestList() async {
     if (wedding == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('بلّشي بهندسة المعازيم أول شي!')),
@@ -48,11 +53,100 @@ class _DashboardState extends State<Dashboard> {
       return;
     }
 
-    openPage(context, GuestList(wedding: wedding!));
+    await openPage(GuestList(wedding: wedding!));
   }
 
-  void openPage(BuildContext context, Widget page) {
-    Navigator.push(context, InstantRoute<void>(page));
+  Future<void> openPage(Widget page) async {
+    await Navigator.push(context, InstantRoute<void>(page));
+    if (mounted) setState(() {});
+  }
+
+  Widget featureGroups(BuildContext context, {required bool wide}) {
+    final colors = Theme.of(context).colorScheme;
+    final guests = Category(
+      number: '01',
+      title: 'المعازيم',
+      leadCard: Feature(
+        title: 'هندسة المعازيم',
+        subtitle: 'Seating Planner',
+        icon: Icons.event_seat_outlined,
+        featured: true,
+        onTap: openSeating,
+      ),
+      cards: [
+        Feature(
+          title: 'لائحة المعازيم',
+          subtitle: 'Guest Management',
+          icon: Icons.people_outline,
+          accent: colors.secondary,
+          onTap: openGuestList,
+        ),
+        Feature(
+          title: 'مين وصل؟',
+          subtitle: 'Attendance',
+          icon: Icons.how_to_reg_outlined,
+          accent: AppColors.selectedTable,
+          onTap: () => comingSoon(context),
+        ),
+      ],
+    );
+    final otherGroups = Column(
+      children: [
+        Category(
+          number: '02',
+          title: 'التجهيزات',
+          cards: [
+            Feature(
+              title: 'هندسة القاعة',
+              subtitle: 'Hall Designer',
+              icon: Icons.grid_view_rounded,
+              accent: AppColors.selectedTable,
+              onTap: () => comingSoon(context),
+            ),
+            Feature(
+              title: 'دعوات بلا زعل',
+              subtitle: 'Invitations',
+              icon: Icons.mail_outline,
+              onTap: () => comingSoon(context),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Category(
+          number: '03',
+          title: 'التخطيط',
+          cards: [
+            Feature(
+              title: 'حسابات العرس',
+              subtitle: 'Wedding Budget',
+              icon: Icons.account_balance_wallet_outlined,
+              accent: colors.secondary,
+              onTap: () => comingSoon(context),
+            ),
+            Feature(
+              title: 'شو بعد ناقصنا؟',
+              subtitle: 'Checklist',
+              icon: Icons.checklist_rounded,
+              accent: AppColors.selectedTable,
+              onTap: () => comingSoon(context),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    if (wide) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(flex: 5, child: guests),
+          const SizedBox(width: 16),
+          Expanded(flex: 4, child: otherGroups),
+        ],
+      );
+    }
+
+    return Column(children: [guests, const SizedBox(height: 14), otherGroups]);
   }
 
   void comingSoon(BuildContext context) {
@@ -67,96 +161,30 @@ class _DashboardState extends State<Dashboard> {
       child: Scaffold(
         appBar: MyAppBar(text: 'عرس بلا زعل', actions: const [ThemeSwitch()]),
         body: SafeArea(
-          child: Center(
+          child: Align(
+            alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1000),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    const Header(
-                      title: 'العرس عَ ذوقك!',
-                      subtitle: 'كل التفاصيل بإيدك... والزعل ممنوع',
-                      titleStyle: AppTextStyles.dashboardTitle,
-                      subtitleStyle: AppTextStyles.dashboardSubtitle,
-                    ),
-
-                    const SizedBox(height: 25),
-
-                    Directionality(
-                      textDirection: TextDirection.rtl,
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final wide = constraints.maxWidth >= 700;
+                    return SingleChildScrollView(
+                      padding: EdgeInsets.all(wide ? 20 : 14),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Category(
-                            number: '01',
-                            title: 'المعازيم',
-                            cards: [
-                              Feature(
-                                title: 'هندسة المعازيم',
-                                subtitle: 'Seating Planner',
-                                icon: Icons.event_seat_outlined,
-                                onTap: openSeating,
-                              ),
-
-                              Feature(
-                                title: 'لائحة المعازيم',
-                                subtitle: 'Guest Management',
-                                icon: Icons.people_outline,
-                                onTap: openGuestList,
-                              ),
-
-                              Feature(
-                                title: 'مين وصل؟',
-                                subtitle: 'Attendance',
-                                icon: Icons.how_to_reg_outlined,
-                                onTap: () => comingSoon(context),
-                              ),
-                            ],
+                          DashboardHero(
+                            wedding: wedding,
+                            mascot: widget.mascot,
                           ),
-
-                          Category(
-                            number: '02',
-                            title: 'التجهيزات',
-                            cards: [
-                              Feature(
-                                title: 'هندسة القاعة',
-                                subtitle: 'Hall Designer',
-                                icon: Icons.grid_view_rounded,
-                                onTap: () => comingSoon(context),
-                              ),
-
-                              Feature(
-                                title: 'دعوات بلا زعل',
-                                subtitle: 'Invitations',
-                                icon: Icons.mail_outline,
-                                onTap: () => comingSoon(context),
-                              ),
-                            ],
-                          ),
-
-                          Category(
-                            number: '03',
-                            title: 'التخطيط',
-                            cards: [
-                              Feature(
-                                title: 'حسابات العرس',
-                                subtitle: 'Wedding Budget',
-                                icon: Icons.account_balance_wallet_outlined,
-                                onTap: () => comingSoon(context),
-                              ),
-
-                              Feature(
-                                title: 'شو بعد ناقصنا؟',
-                                subtitle: 'Checklist',
-                                icon: Icons.checklist_rounded,
-                                onTap: () => comingSoon(context),
-                              ),
-                            ],
-                          ),
+                          const SizedBox(height: 14),
+                          featureGroups(context, wide: wide),
                         ],
                       ),
-                    ),
-                  ],
+                    );
+                  },
                 ),
               ),
             ),

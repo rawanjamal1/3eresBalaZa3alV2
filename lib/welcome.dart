@@ -24,7 +24,10 @@ class _WelcomeState extends State<Welcome> {
     opening = true;
 
     try {
-      await Navigator.push(context, InstantRoute<void>(const Dashboard()));
+      await Navigator.push(
+        context,
+        InstantRoute<void>(Dashboard(mascot: widget.mascot)),
+      );
     } finally {
       opening = false;
     }
