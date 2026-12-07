@@ -12,6 +12,8 @@ import 'components/button.dart';
 import 'components/guest_card.dart';
 import 'components/header.dart';
 import 'components/edit_dialog.dart';
+import 'components/route.dart';
+import 'setup.dart';
 
 class Seating extends StatefulWidget {
   final Wedding wedding;
@@ -75,6 +77,19 @@ class _SeatingState extends State<Seating> {
   int get remaining => wedding.remaining;
 
   double get progress => wedding.progress;
+
+  Future<void> editWeddingSettings() async {
+    FocusScope.of(context).unfocus();
+    final saved = await Navigator.push<bool>(
+      context,
+      InstantRoute<bool>(Setup(wedding: wedding)),
+    );
+    if (!mounted || saved != true) return;
+
+    setState(() {
+      selectedTable = selectedTable.clamp(1, wedding.tableCount);
+    });
+  }
 
   void focusGuestInput() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -698,6 +713,13 @@ class _SeatingState extends State<Seating> {
                             progressBar(),
 
                             const SizedBox(height: 10),
+
+                            CustomButton(
+                              label: 'عدّل إعدادات العرس',
+                              icon: Icons.settings_outlined,
+                              outlined: true,
+                              onPressed: editWeddingSettings,
+                            ),
 
                             TextButton.icon(
                               onPressed: wedding.canUndo

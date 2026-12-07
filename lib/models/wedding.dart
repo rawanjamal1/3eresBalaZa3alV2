@@ -2,18 +2,110 @@ import 'guest.dart';
 import 'wedding_table.dart';
 
 class Wedding {
-  final int totalGuests;
-  final int seatsPerTable;
+  int _totalGuests;
+  int _seatsPerTable;
   late final List<WeddingTable> tables;
 
   int _nextGuestId = 1;
   void Function()? _undoAction;
 
-  Wedding({required this.totalGuests, required this.seatsPerTable}) {
+  Wedding({required int totalGuests, required int seatsPerTable})
+    : _totalGuests = totalGuests,
+      _seatsPerTable = seatsPerTable {
     tables = List.generate(
-      (totalGuests / seatsPerTable).ceil(),
+      requiredTableCount(totalGuests, seatsPerTable),
       (index) => WeddingTable(number: index + 1, capacity: seatsPerTable),
     );
+  }
+
+  int get totalGuests => _totalGuests;
+  int get seatsPerTable => _seatsPerTable;
+
+  static int requiredTableCount(int guests, int seats) =>
+      (guests - 1) ~/ seats + 1;
+
+  String? settingsError(int guests, int seats) {
+    if (guests <= 0 || seats <= 0) {
+      return 'دخل عدد معازيم وعدد كراسي أكبر من صفر.';
+    }
+    final seated = totalSeated;
+    if (guests < seated) {
+      return 'عدد المعازيم ما فيه يكون أقل من عدد المعازيم يلي قعدوا ($seated).';
+    }
+    return null;
+  }
+
+  ({int movedGuests, int removedVipTables}) settingsImpact(
+    int guests,
+    int seats,
+  ) {
+    final error = settingsError(guests, seats);
+    if (error != null) throw ArgumentError(error);
+
+    final newTableCount = requiredTableCount(guests, seats);
+    int movedGuests = 0;
+    int removedVipTables = 0;
+
+    for (final table in tables) {
+      if (table.number > newTableCount) {
+        movedGuests += table.occupied;
+        if (table.isVip) removedVipTables++;
+      } else if (table.occupied > seats) {
+        movedGuests += table.occupied - seats;
+      }
+    }
+
+    return (movedGuests: movedGuests, removedVipTables: removedVipTables);
+  }
+
+  void updateSettings(int guests, int seats) {
+    final error = settingsError(guests, seats);
+    if (error != null) throw ArgumentError(error);
+    if (guests == totalGuests && seats == seatsPerTable) return;
+
+    final newTableCount = requiredTableCount(guests, seats);
+    if (newTableCount != tableCount || seats != seatsPerTable) {
+      final updatedTables = List.generate(
+        newTableCount,
+        (index) => WeddingTable(number: index + 1, capacity: seats),
+      );
+      final guestsToMove = <Guest>[];
+
+      // Fill original seats before assigning any displaced guests.
+      for (final table in tables) {
+        if (table.number > newTableCount) {
+          guestsToMove.addAll(table.guests);
+          continue;
+        }
+
+        final updatedTable = updatedTables[table.number - 1];
+        updatedTable.isVip = table.isVip;
+        updatedTable.guests.addAll(table.guests.take(seats));
+        guestsToMove.addAll(table.guests.skip(seats));
+      }
+
+      // Prefer regular tables for overflow and use VIP seats if needed.
+      int nextGuest = 0;
+      for (final isVip in [false, true]) {
+        for (final table in updatedTables) {
+          if (table.isVip != isVip) continue;
+          while (!table.isFull && nextGuest < guestsToMove.length) {
+            final guest = guestsToMove[nextGuest++];
+            table.guests.add(guest);
+            guest.tableNumber = table.number;
+          }
+        }
+      }
+
+      tables
+        ..clear()
+        ..addAll(updatedTables);
+    }
+
+    _totalGuests = guests;
+    _seatsPerTable = seats;
+    // An old undo could restore seats or guests that no longer fit.
+    _undoAction = null;
   }
 
   int get tableCount => tables.length;

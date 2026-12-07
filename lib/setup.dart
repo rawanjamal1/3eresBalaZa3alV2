@@ -9,17 +9,31 @@ import 'components/input.dart';
 import 'components/button.dart';
 
 class Setup extends StatefulWidget {
-  const Setup({super.key});
+  final Wedding? wedding;
+
+  const Setup({super.key, this.wedding});
 
   @override
   State<Setup> createState() => _SetupState();
 }
 
 class _SetupState extends State<Setup> {
-  final guestsController = TextEditingController();
-  final seatsController = TextEditingController();
+  late final TextEditingController guestsController;
+  late final TextEditingController seatsController;
   final seatsFocusNode = FocusNode();
   final buttonFocusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    final wedding = widget.wedding;
+    guestsController = TextEditingController(
+      text: wedding?.totalGuests.toString(),
+    );
+    seatsController = TextEditingController(
+      text: wedding?.seatsPerTable.toString(),
+    );
+  }
 
   @override
   void dispose() {
@@ -31,23 +45,78 @@ class _SetupState extends State<Setup> {
   }
 
   int get guests {
-    return int.tryParse(guestsController.text) ?? 0;
+    return int.tryParse(guestsController.text.trim(), radix: 10) ?? 0;
   }
 
   int get seats {
-    return int.tryParse(seatsController.text) ?? 0;
+    return int.tryParse(seatsController.text.trim(), radix: 10) ?? 0;
   }
 
   bool get isValid {
-    return guests > 0 && seats > 0;
+    return guests > 0 && seats > 0 && settingsError == null;
   }
+
+  String? get settingsError => widget.wedding?.settingsError(guests, seats);
 
   int get tables {
     if (!isValid) {
       return 0;
     }
 
-    return (guests / seats).ceil();
+    return Wedding.requiredTableCount(guests, seats);
+  }
+
+  Future<void> saveSettings() async {
+    if (!isValid) return;
+    FocusScope.of(context).unfocus();
+
+    final newGuests = guests;
+    final newSeats = seats;
+    final wedding = widget.wedding;
+    if (wedding == null) {
+      Navigator.pop(
+        context,
+        Wedding(totalGuests: newGuests, seatsPerTable: newSeats),
+      );
+      return;
+    }
+
+    final impact = wedding.settingsImpact(newGuests, newSeats);
+    if (impact.movedGuests > 0 || impact.removedVipTables > 0) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: const Text('تأكيد تعديل إعدادات العرس'),
+            content: Text(
+              [
+                if (impact.movedGuests > 0)
+                  'رح يتغيّر مطرح ${impact.movedGuests} من المعازيم.',
+                if (impact.removedVipTables > 0)
+                  'رح تنشال ${impact.removedVipTables} من طاولات الـ VIP.',
+              ].join('\n'),
+            ),
+            actions: [
+              CustomButton(
+                label: 'إلغاء',
+                outlined: true,
+                onPressed: () => Navigator.pop(context, false),
+              ),
+              CustomButton(
+                label: 'أكّد التعديل',
+                onPressed: () => Navigator.pop(context, true),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      if (!mounted || confirmed != true) return;
+    }
+
+    wedding.updateSettings(newGuests, newSeats);
+    Navigator.pop(context, true);
   }
 
   Widget numberInput(
@@ -63,7 +132,9 @@ class _SetupState extends State<Setup> {
       focusNode: controller == seatsController ? seatsFocusNode : null,
 
       keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      inputFormatters: widget.wedding == null
+          ? [FilteringTextInputFormatter.digitsOnly]
+          : null,
 
       focusedBorderWidth: 2,
 
@@ -91,12 +162,16 @@ class _SetupState extends State<Setup> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final editing = widget.wedding != null;
+    final error = settingsError;
 
     return ThemeSwitchingArea(
       child: Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
 
-        appBar: MyAppBar(text: 'هندسة المعازيم'),
+        appBar: MyAppBar(
+          text: editing ? 'عدّل إعدادات العرس' : 'هندسة المعازيم',
+        ),
 
         body: SafeArea(
           child: Center(
@@ -119,9 +194,11 @@ class _SetupState extends State<Setup> {
 
                       const SizedBox(height: 20),
 
-                      const Header(
-                        title: 'خلّينا نحسبها صح!',
-                        subtitle: 'أول خطوة لعرس بلا مشاكل.',
+                      Header(
+                        title: editing ? 'إعدادات العرس' : 'خلّينا نحسبها صح!',
+                        subtitle: editing
+                            ? 'عدّل عدد المعازيم والكراسي بكل طاولة.'
+                            : 'أول خطوة لعرس بلا مشاكل.',
                         titleStyle: AppTextStyles.setupTitle,
                         subtitleStyle: AppTextStyles.setupSubtitle,
                       ),
@@ -188,8 +265,19 @@ class _SetupState extends State<Setup> {
 
                             const SizedBox(height: 20),
 
+                            if (error != null)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: Text(
+                                  error,
+                                  style: TextStyle(color: colors.error),
+                                ),
+                              ),
+
                             CustomButton(
-                              label: 'وزّع قبل ما يزعلوا',
+                              label: editing
+                                  ? 'احفظ الإعدادات'
+                                  : 'وزّع قبل ما يزعلوا',
                               focusNode: buttonFocusNode,
                               fullWidth: true,
 
@@ -199,19 +287,7 @@ class _SetupState extends State<Setup> {
                                 fontSize: 16,
                               ),
 
-                              onPressed: isValid
-                                  ? () {
-                                      FocusScope.of(context).unfocus();
-
-                                      Navigator.pop(
-                                        context,
-                                        Wedding(
-                                          totalGuests: guests,
-                                          seatsPerTable: seats,
-                                        ),
-                                      );
-                                    }
-                                  : null,
+                              onPressed: isValid ? saveSettings : null,
                             ),
                           ],
                         ),
