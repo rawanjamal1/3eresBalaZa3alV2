@@ -123,6 +123,7 @@ class DashboardHero extends StatelessWidget {
     final seated = wedding.totalSeated;
     final progress = seated / wedding.totalGuests;
     final percentage = '${(progress * 100).round()}%';
+    final attendance = wedding.attendance;
 
     Widget counter(String label, int value) {
       return CounterCard(
@@ -183,6 +184,13 @@ class DashboardHero extends StatelessWidget {
           color: colors.secondary,
           backgroundColor: colors.outlineVariant,
         ),
+        if (attendance.registered > 0) ...[
+          const SizedBox(height: 10),
+          Text(
+            'وصلوا ${attendance.arrived} من ${attendance.registered} معزوم',
+            style: TextStyle(color: colors.onSurface, fontSize: 12),
+          ),
+        ],
       ],
     );
   }

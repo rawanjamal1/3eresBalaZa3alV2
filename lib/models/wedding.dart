@@ -110,6 +110,34 @@ class Wedding {
 
   int get tableCount => tables.length;
 
+  Iterable<Guest> get registeredGuests =>
+      tables.expand((table) => table.guests);
+
+  ({int registered, int arrived, int pending, double progress}) get attendance {
+    int registered = 0;
+    int arrived = 0;
+    for (final guest in registeredGuests) {
+      registered++;
+      if (guest.hasArrived) arrived++;
+    }
+    return (
+      registered: registered,
+      arrived: arrived,
+      pending: registered - arrived,
+      progress: registered == 0 ? 0.0 : arrived / registered,
+    );
+  }
+
+  bool setGuestArrival(Guest guest, bool hasArrived) {
+    final table = guest.tableNumber;
+    if (table == null || table < 1 || table > tableCount) return false;
+    if (!tables[table - 1].guests.contains(guest)) return false;
+    if (guest.hasArrived == hasArrived) return false;
+
+    guest.hasArrived = hasArrived;
+    return true;
+  }
+
   int get totalSeated {
     int total = 0;
 

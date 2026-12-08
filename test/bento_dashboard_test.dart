@@ -247,7 +247,7 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      await tap(tester, find.text('مين وصل؟'));
+      await tap(tester, find.text('هندسة القاعة'));
       expect(find.text('بعدنا عم نحضّرلك هالقسم!'), findsOneWidget);
       expect(find.byType(Dashboard), findsOneWidget);
       await closeToast(tester);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:animated_theme_switcher/animated_theme_switcher.dart';
+import 'attendance.dart';
 import 'setup.dart';
 import 'models/wedding.dart';
 import 'seating.dart';
@@ -62,6 +63,16 @@ class _DashboardState extends State<Dashboard> {
     if (mounted) setState(() {});
   }
 
+  Future<void> openAttendance() async {
+    final currentWedding = wedding;
+    if (currentWedding == null) {
+      AppToast.warning(context, 'جهّزي العرس أول شي لنسجّل مين وصل!');
+      return;
+    }
+
+    await openPage(Attendance(wedding: currentWedding));
+  }
+
   Widget featureGroups(BuildContext context, {required bool wide}) {
     final colors = Theme.of(context).colorScheme;
     final guests = Category(
@@ -87,7 +98,7 @@ class _DashboardState extends State<Dashboard> {
           subtitle: 'Attendance',
           icon: Icons.how_to_reg_outlined,
           accent: AppColors.selectedTable,
-          onTap: () => comingSoon(context),
+          onTap: openAttendance,
         ),
       ],
     );
