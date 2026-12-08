@@ -13,6 +13,7 @@ import 'components/guest_card.dart';
 import 'components/header.dart';
 import 'components/edit_dialog.dart';
 import 'components/route.dart';
+import 'components/toast.dart';
 import 'setup.dart';
 
 class Seating extends StatefulWidget {
@@ -89,6 +90,7 @@ class _SeatingState extends State<Seating> {
     setState(() {
       selectedTable = selectedTable.clamp(1, wedding.tableCount);
     });
+    AppToast.success(context, 'انحفظت إعدادات العرس!');
   }
 
   Future<void> exportPdf() async {
@@ -103,7 +105,7 @@ class _SeatingState extends State<Seating> {
     } catch (e) {
       if (!mounted) return;
 
-      showMessage('ما زبط تحميل الملف، جرّب مرة تانية!');
+      AppToast.error(context, 'ما زبط تحميل الملف، جرّب مرة تانية!');
       debugPrint('$e');
     }
   }
@@ -126,7 +128,7 @@ class _SeatingState extends State<Seating> {
         : wedding.tables[selectedTable - 1];
 
     if (currentTable == null) {
-      showMessage('ما في مطرح متاح بطاولة عادية!');
+      AppToast.warning(context, 'ما في مطرح متاح بطاولة عادية!');
       return;
     }
 
@@ -138,7 +140,7 @@ class _SeatingState extends State<Seating> {
     );
 
     if (error != null) {
-      showMessage(error);
+      AppToast.warning(context, error);
 
       if (firstName.isEmpty) {
         guestFocusNode.requestFocus();
@@ -160,6 +162,10 @@ class _SeatingState extends State<Seating> {
     guestController.clear();
     lastNameController.clear();
     focusGuestInput();
+    AppToast.success(
+      context,
+      smart ? 'لقيناله مطرح وحجزناه!' : 'انحجز الكرسي!',
+    );
   }
 
   void undoLastAction() {
@@ -169,13 +175,7 @@ class _SeatingState extends State<Seating> {
       wedding.undo();
     });
 
-    showMessage('رجّعنا الوضع متل ما كان!');
-  }
-
-  void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message, textDirection: TextDirection.rtl)),
-    );
+    AppToast.info(context, 'رجّعنا الوضع متل ما كان!');
   }
 
   Future<void> editGuest(Guest guest) async {
@@ -196,13 +196,13 @@ class _SeatingState extends State<Seating> {
     );
 
     if (error != null) {
-      showMessage(error);
+      AppToast.warning(context, error);
       return;
     }
 
     setState(() {});
 
-    showMessage('عدّلنا المعلومات بلا زعل!');
+    AppToast.success(context, 'عدّلنا المعلومات بلا زعل!');
   }
 
   Future<void> removeGuest(int index) async {
@@ -252,7 +252,7 @@ class _SeatingState extends State<Seating> {
       wedding.removeGuest(currentTable, index);
     });
 
-    showMessage('صار في كرسي فاضي!');
+    AppToast.success(context, 'صار في كرسي فاضي!');
   }
 
   Future<void> moveGuest(int index) async {
@@ -262,7 +262,7 @@ class _SeatingState extends State<Seating> {
     final availableTables = wedding.availableTableIndexes(source);
 
     if (availableTables.isEmpty) {
-      showMessage('ما في مطرح بطاولة تانية!');
+      AppToast.warning(context, 'ما في مطرح بطاولة تانية!');
       return;
     }
 
@@ -302,13 +302,13 @@ class _SeatingState extends State<Seating> {
     final moved = wedding.moveGuest(source, target, guest);
 
     if (!moved) {
-      showMessage('ما في مطرح بطاولة تانية!');
+      AppToast.warning(context, 'ما في مطرح بطاولة تانية!');
       return;
     }
 
     setState(() {});
 
-    showMessage('نقلناه عالطاولة رقم ${target + 1}!');
+    AppToast.success(context, 'نقلناه عالطاولة رقم ${target + 1}!');
   }
 
   void closeGuestPopup() {

@@ -10,6 +10,7 @@ import 'package:eres_bala_zaal/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'toast_test_helpers.dart';
 
 void main() {
   Future<void> showWidget(
@@ -293,6 +294,7 @@ void main() {
       await tap(find.text('أكّد التعديل'));
       expect(find.text('25%'), findsOneWidget);
       expect(fill(), 0.25);
+      await closeToast(tester);
     },
   );
 

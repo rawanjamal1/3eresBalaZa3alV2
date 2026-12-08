@@ -7,6 +7,7 @@ import 'components/app_bar.dart';
 import 'components/header.dart';
 import 'components/input.dart';
 import 'components/button.dart';
+import 'components/toast.dart';
 
 class Setup extends StatefulWidget {
   final Wedding? wedding;
@@ -153,6 +154,10 @@ class _SetupState extends State<Setup> {
           buttonFocusNode.requestFocus();
         } else {
           FocusScope.of(context).unfocus();
+          final error = settingsError;
+          if (error != null) {
+            AppToast.warning(context, error);
+          }
         }
       },
     );

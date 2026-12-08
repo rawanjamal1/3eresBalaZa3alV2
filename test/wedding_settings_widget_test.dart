@@ -9,6 +9,7 @@ import 'package:eres_bala_zaal/setup.dart';
 import 'package:eres_bala_zaal/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'toast_test_helpers.dart';
 
 void main() {
   final inputs = find.byType(TextFormField);
@@ -83,6 +84,7 @@ void main() {
       await tap(tester, save);
 
       expect(find.byType(AlertDialog), findsNothing);
+      await closeToast(tester);
       expect(tester.widget<Seating>(seating).wedding, same(wedding));
       expect(find.text('4 طاولات • 5 كراسي بكل طاولة'), findsOneWidget);
       await tester.pageBack();
@@ -161,6 +163,7 @@ void main() {
           .widgetList<TableCard>(find.byType(TableCard))
           .singleWhere((table) => table.selected);
       expect(selected.number, 2);
+      await closeToast(tester);
     },
   );
 

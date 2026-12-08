@@ -10,6 +10,7 @@ import 'package:eres_bala_zaal/models/wedding.dart';
 import 'package:eres_bala_zaal/components/edit_dialog.dart';
 import 'package:eres_bala_zaal/components/table_card.dart';
 import 'package:eres_bala_zaal/theme/app_theme.dart';
+import 'toast_test_helpers.dart';
 
 void main() {
   late Wedding wedding;
@@ -120,6 +121,8 @@ void main() {
 
     expect(wedding.totalSeated, 1);
     expect(find.text('Ali Ahmad'), findsOneWidget);
+    expect(find.text('انحجز الكرسي!'), findsOneWidget);
+    await closeToast(tester);
   });
 
   testWidgets('05 - Edit guest using dialog', (tester) async {
@@ -147,6 +150,7 @@ void main() {
     expect(wedding.tables[0].guests.first.name, 'Omar Hassan');
 
     expect(tester.takeException(), isNull);
+    await closeToast(tester);
   });
 
   testWidgets('06 - Cancel guest editing', (tester) async {

@@ -3,6 +3,7 @@ import '../models/guest.dart';
 import '../theme/styles.dart';
 import 'input.dart';
 import 'button.dart';
+import 'toast.dart';
 
 class EditData {
   final String firstName;
@@ -53,7 +54,10 @@ class _EditDialogState extends State<EditDialog> {
   }
 
   void save() {
-    if (!formKey.currentState!.validate()) return;
+    if (!formKey.currentState!.validate()) {
+      AppToast.warning(context, 'الاسم والشهرة إجباريين!');
+      return;
+    }
 
     Navigator.pop(
       context,

@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'toast_test_helpers.dart';
 
 void main() {
   Future<void> openScreen(
@@ -192,6 +193,8 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expectSummary(10, 1, 2, '10%');
+      expect(find.text('انحفظت إعدادات العرس!'), findsOneWidget);
+      await closeToast(tester);
 
       await tap(tester, find.text('لائحة المعازيم'));
       expect(
@@ -247,6 +250,7 @@ void main() {
       await tap(tester, find.text('مين وصل؟'));
       expect(find.text('بعدنا عم نحضّرلك هالقسم!'), findsOneWidget);
       expect(find.byType(Dashboard), findsOneWidget);
+      await closeToast(tester);
     },
   );
 

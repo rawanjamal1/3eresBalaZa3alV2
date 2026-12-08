@@ -11,6 +11,7 @@ import 'components/category.dart';
 import 'components/theme_switch.dart';
 import 'theme/colors.dart';
 import 'components/route.dart';
+import 'components/toast.dart';
 
 class Dashboard extends StatefulWidget {
   final Widget mascot;
@@ -48,9 +49,7 @@ class _DashboardState extends State<Dashboard> {
 
   Future<void> openGuestList() async {
     if (wedding == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('بلّشي بهندسة المعازيم أول شي!')),
-      );
+      AppToast.warning(context, 'بلّشي بهندسة المعازيم أول شي!');
 
       return;
     }
@@ -152,9 +151,7 @@ class _DashboardState extends State<Dashboard> {
   }
 
   void comingSoon(BuildContext context) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('بعدنا عم نحضّرلك هالقسم!')));
+    AppToast.info(context, 'بعدنا عم نحضّرلك هالقسم!');
   }
 
   @override
