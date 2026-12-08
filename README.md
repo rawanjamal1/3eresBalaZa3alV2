@@ -186,11 +186,19 @@ Run automated tests:
 flutter test
 ```
 
-Build the web application:
+Build a fresh web release before uploading `build/web` to Netlify:
 
 ```bash
-flutter build web
+flutter clean
+flutter pub get
+flutter build web --release
 ```
+
+Use a fresh release build after dependency changes. Flutter 3.35.5 can reuse
+an older generated web plugin registrant in an incremental build. If that
+registrant omits Shared Preferences, startup stops before it can restore the
+theme and render Welcome. Upload the complete `build/web` folder from the
+same build so the bootstrap, JavaScript, service worker, and assets match.
 
 ## Data Management
 
